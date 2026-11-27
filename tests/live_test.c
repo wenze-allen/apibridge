@@ -204,8 +204,8 @@ accumulate_messages(const struct json *events, const char **stop_reason)
 			CHECK(open);
 			if (block != NULL &&
 			    json_is_str(json_get(block, "type"), "tool_use")) {
-				struct json *in = json_parse(
-				    buf_str(&partial), partial.len, NULL, 0);
+				struct json *in = json_parse(buf_str(&partial),
+				    partial.len, NULL, 0);
 
 				CHECK(partial.len == 0 ||
 				    json_is(in, JSON_OBJECT));
@@ -295,8 +295,8 @@ live_messages_basic(void)
 		    rep.body.len);
 		const char *stop;
 		struct json *msg = accumulate_messages(events, &stop);
-		const char *text = json_get_str(
-		    json_at(json_get(msg, "content"), 0), "text");
+		const char *text =
+		    json_get_str(json_at(json_get(msg, "content"), 0), "text");
 
 		check_str(stop, "stop_sequence", "stop sequence");
 		CHECK(text != NULL && strstr(text, " 7") == NULL &&
@@ -569,8 +569,9 @@ main(void)
 {
 	base_url = getenv("APIBRIDGE_LIVE_URL");
 	if (base_url == NULL || base_url[0] == '\0') {
-		fprintf(stderr, "live_test: skipped (APIBRIDGE_LIVE_URL is not "
-				"set)\n");
+		fprintf(stderr,
+		    "live_test: skipped (APIBRIDGE_LIVE_URL is not "
+		    "set)\n");
 		return 0;
 	}
 	messages_model = getenv("APIBRIDGE_LIVE_MESSAGES_MODEL");

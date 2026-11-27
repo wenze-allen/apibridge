@@ -27,7 +27,7 @@ struct upstream_request {
 	const char *path; /* appended to the backend base_url */
 	const char *body;
 	size_t body_len;
-	const char *client_key;	   /* used when the backend has no key */
+	const char *client_key; /* used when the backend has no key */
 	/* Used when the backend sets none; only passthrough sets it. */
 	const char *anthropic_beta;
 	upstream_data_fn *on_data; /* receives 2xx bodies when stream */

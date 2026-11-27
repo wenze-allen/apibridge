@@ -70,7 +70,7 @@ and the store.
 With a DeepSeek key in `deepseek-api-key-for-test.txt` at the project
 root (the file is ignored by git):
 
-    make
+    make && make test         # make test also builds the test programs
     build/cc/apibridge -c examples/deepseek.json &
     APIBRIDGE_LIVE_URL=http://127.0.0.1:8787 build/cc/tests/live_test
 

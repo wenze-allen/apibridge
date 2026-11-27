@@ -56,8 +56,8 @@ void responses_ctx_free(struct responses_ctx *ctx);
 enum tool_kind responses_tool_kind(const struct responses_ctx *ctx,
     const char *backend_name);
 /* The declared tool behind a backend name, or NULL. */
-const struct tool_kind_entry *responses_tool_entry(
-    const struct responses_ctx *ctx, const char *backend_name);
+const struct tool_kind_entry *
+responses_tool_entry(const struct responses_ctx *ctx, const char *backend_name);
 
 /* Returns a copy of the stored item with this id, or NULL. */
 typedef struct json *responses_item_lookup_fn(void *arg, const char *id);

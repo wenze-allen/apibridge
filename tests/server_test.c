@@ -5,9 +5,9 @@
  */
 #include <sys/socket.h>
 
-#include <netinet/in.h>
 #include <arpa/inet.h>
 #include <curl/curl.h>
+#include <netinet/in.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -142,9 +142,10 @@ mock_responses(struct http_conn *c, const struct json *body)
 		return;
 	}
 	if (str_eq(model, "claude-retry") && has_reasoning_item(body)) {
-		const char *e = "{\"error\":{\"message\":\"The encrypted_content "
-				"could not be verified.\",\"type\":"
-				"\"invalid_request_error\"}}";
+		const char *e =
+		    "{\"error\":{\"message\":\"The encrypted_content "
+		    "could not be verified.\",\"type\":"
+		    "\"invalid_request_error\"}}";
 
 		http_respond(c, 400, "application/json", NULL, e, strlen(e));
 		return;
@@ -281,7 +282,8 @@ request(CURL *h, const char *method, const char *path, const char *body,
 	curl_easy_setopt(h, CURLOPT_CUSTOMREQUEST, method);
 	if (body != NULL) {
 		curl_easy_setopt(h, CURLOPT_POSTFIELDS, body);
-		hdrs = curl_slist_append(hdrs, "Content-Type: application/json");
+		hdrs = curl_slist_append(hdrs,
+		    "Content-Type: application/json");
 	}
 	if (auth != NULL)
 		hdrs = curl_slist_append(hdrs, auth);
@@ -386,7 +388,7 @@ test_messages(CURL *h)
 	check_str(event_type(events, json_len(events) - 1), "message_stop",
 	    "last event");
 	check_str(json_get_str(json_get(json_get(json_at(events,
-						    json_len(events) - 2),
+						     json_len(events) - 2),
 					    "data"),
 				   "delta"),
 		      "stop_reason"),
@@ -447,8 +449,8 @@ test_responses(CURL *h)
 	j = reply_json(&rep);
 	check_str(json_get_str(j, "status"), "completed", "status");
 	CHECK(str_has_prefix(json_get_str(j, "id"), "resp_"));
-	id = xstrdup(json_get_str(j, "id") != NULL ? json_get_str(j, "id") :
-						     "");
+	id = xstrdup(
+	    json_get_str(j, "id") != NULL ? json_get_str(j, "id") : "");
 	json_free(j);
 	reply_free(&rep);
 
@@ -513,8 +515,8 @@ test_responses(CURL *h)
 	j = reply_json(&rep);
 	/* Consecutive text blocks share one message item, a part each. */
 	CHECK(json_len(json_get(j, "output")) == 1);
-	CHECK(json_len(json_get(json_at(json_get(j, "output"), 0),
-		  "content")) == 2);
+	CHECK(json_len(
+		  json_get(json_at(json_get(j, "output"), 0), "content")) == 2);
 	json_free(j);
 	last = mock_last();
 	CHECK(ends_with_assistant(last));
@@ -560,7 +562,8 @@ raw_exchange(const char *text, struct buf *out)
 	ssize_t n;
 	int fd;
 
-	fd = socket(AF_INET, SOCK_STREAM, 0);
+	if (!CHECK((fd = socket(AF_INET, SOCK_STREAM, 0)) >= 0))
+		return;
 	memset(&sa, 0, sizeof(sa));
 	sa.sin_family = AF_INET;
 	sa.sin_port = htons((uint16_t)bridge_port);
@@ -653,7 +656,7 @@ start(struct http_server *s, http_handler_fn *fn, void *arg, pthread_t *tid)
 {
 	char err[256];
 
-	if (http_server_init(s, fn, arg, 1024 * 1024) == -1 ||
+	if (http_server_init(s, fn, arg, (size_t)1024 * 1024) == -1 ||
 	    http_server_listen(s, "127.0.0.1", "0", err, sizeof(err)) == -1) {
 		fprintf(stderr, "listen: %s\n", err);
 		return -1;

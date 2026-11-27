@@ -158,8 +158,7 @@ main(int argc, char *argv[])
 	if (http_server_init(&srv, app_handle, &app, cfg.max_body) == -1)
 		die("cannot initialize the server");
 	srv.thread_exit = upstream_thread_cleanup;
-	if (
-	    http_server_listen(&srv, cfg.listen_host, cfg.listen_port, err,
+	if (http_server_listen(&srv, cfg.listen_host, cfg.listen_port, err,
 		sizeof(err)) == -1) {
 		fprintf(stderr, "apibridge: %s\n", err);
 		store_free(app.store);
