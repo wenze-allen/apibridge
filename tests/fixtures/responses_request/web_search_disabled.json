@@ -1,0 +1,50 @@
+{
+  "description": "external_web_access false drops the search tool; max_tool_calls then has nothing to limit.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "max_tool_calls": 2,
+    "tools": [
+      {
+        "type": "web_search",
+        "external_web_access": false
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "dropped": "web_search,max_tool_calls"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

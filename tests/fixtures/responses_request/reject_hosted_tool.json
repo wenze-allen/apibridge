@@ -1,0 +1,17 @@
+{
+  "description": "Hosted tools that cannot run on the Messages backend are rejected early.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "tools": [
+      {
+        "type": "file_search",
+        "vector_store_ids": ["vs_1"]
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "tools.type",
+    "reject_message": "tools[0].type file_search: hosted tools cannot run on the Messages backend"
+  }
+}

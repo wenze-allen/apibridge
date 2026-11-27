@@ -1,0 +1,184 @@
+{
+  "description": "Images (base64 and URL), a PDF document, a plain-text document, and a tool result holding an image.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "image",
+            "source": {
+              "type": "base64",
+              "media_type": "image/png",
+              "data": "iVBORw0KGgo="
+            }
+          },
+          {
+            "type": "image",
+            "source": {
+              "type": "url",
+              "url": "https://example.com/cat.jpg"
+            }
+          },
+          {
+            "type": "document",
+            "title": "Spec",
+            "citations": {
+              "enabled": true
+            },
+            "source": {
+              "type": "base64",
+              "media_type": "application/pdf",
+              "data": "JVBERi0x"
+            }
+          },
+          {
+            "type": "document",
+            "source": {
+              "type": "text",
+              "media_type": "text/plain",
+              "data": "plain doc"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Describe these."
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "call_1",
+            "name": "get_weather",
+            "input": {}
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call_1",
+            "content": [
+              {
+                "type": "text",
+                "text": "radar"
+              },
+              {
+                "type": "image",
+                "source": {
+                  "type": "base64",
+                  "media_type": "image/gif",
+                  "data": "R0lG"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_image",
+            "image_url": "data:image/png;base64,iVBORw0KGgo=",
+            "detail": "auto"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://example.com/cat.jpg",
+            "detail": "auto"
+          },
+          {
+            "type": "input_file",
+            "filename": "Spec",
+            "file_data": "data:application/pdf;base64,JVBERi0x"
+          },
+          {
+            "type": "input_text",
+            "text": "plain doc"
+          },
+          {
+            "type": "input_text",
+            "text": "Describe these."
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "call_id": "call_1",
+        "name": "get_weather",
+        "arguments": "{}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "call_1",
+        "output": [
+          {
+            "type": "input_text",
+            "text": "radar"
+          },
+          {
+            "type": "input_image",
+            "image_url": "data:image/gif;base64,R0lG",
+            "detail": "auto"
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "none"
+    },
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_weather",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        },
+        "strict": false
+      }
+    ],
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "dropped": "citations",
+    "approx": "document"
+  }
+}

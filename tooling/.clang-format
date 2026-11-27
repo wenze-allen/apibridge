@@ -1,0 +1,38 @@
+# FreeBSD style(9). Derived from FreeBSD's own .clang-format with the
+# kernel-only macro lists and include categories removed. WebKit
+# supplies the K&R brace placement; only keys that differ are listed.
+---
+BasedOnStyle: WebKit
+ColumnLimit: 80
+IndentWidth: 8
+UseTab: Always
+AlignConsecutiveMacros: AcrossEmptyLines
+AlignEscapedNewlines: Left
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+  AlignPPAndNotPP: true
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: InlineOnly
+BreakAfterReturnType: TopLevelDefinitions
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: false
+BreakStringLiterals: false
+PenaltyBreakAssignment: 100
+PenaltyBreakBeforeFirstCallParameter: 100
+PointerAlignment: Right
+KeepEmptyLines:
+  AtStartOfBlock: false
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<sys/'
+    Priority: 1
+  - Regex: '^<'
+    Priority: 2
+  - Regex: '^"'
+    Priority: 3
+# clang-format hoists a file's own header to the top by default. A
+# regex that matches nothing leaves it in its group, as style(9) does.
+IncludeIsMainRegex: 'DO_NOT_MATCH'

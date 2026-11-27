@@ -1,0 +1,56 @@
+{
+  "description": "A model that only supports budget thinking gets the per-level budget, capped below max_tokens.",
+  "caps": {
+    "thinking_mode": "enabled",
+    "supports_thinking_display": false,
+    "thinking_budgets": {
+      "high": 40000
+    }
+  },
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "max_output_tokens": 30000,
+    "reasoning": {
+      "effort": "high"
+    }
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 30000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "thinking": {
+      "type": "enabled",
+      "budget_tokens": 29999
+    },
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {},
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

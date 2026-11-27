@@ -1,0 +1,12 @@
+{
+  "description": "Logprobs cannot be served.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "include": ["message.output_text.logprobs"]
+  },
+  "expect_notes": {
+    "reject_param": "include",
+    "reject_message": "Anthropic returns no logprobs"
+  }
+}

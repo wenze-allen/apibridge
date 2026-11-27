@@ -1,0 +1,234 @@
+{
+  "description": "prompt_cache_breakpoint maps to cache_control (30m -> 5m default, 12h -> 1h); with automatic caching at most 3 explicit breakpoints remain, the last ones.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "message",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Sys",
+            "prompt_cache_breakpoint": {
+              "ttl": "12h"
+            }
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u1",
+            "prompt_cache_breakpoint": {
+              "ttl": "30m"
+            }
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a1"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u2",
+            "prompt_cache_breakpoint": {
+              "ttl": "30m"
+            }
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a2"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u3",
+            "prompt_cache_breakpoint": {
+              "ttl": "12h"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "system": "Sys",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u1",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "a1"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u2",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "a2"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u3",
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            }
+          }
+        ]
+      }
+    ],
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "dropped": "prompt_cache_breakpoint"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Sys",
+            "prompt_cache_breakpoint": {
+              "ttl": "12h"
+            }
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u1",
+            "prompt_cache_breakpoint": {
+              "ttl": "30m"
+            }
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a1"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u2",
+            "prompt_cache_breakpoint": {
+              "ttl": "30m"
+            }
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a2"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u3",
+            "prompt_cache_breakpoint": {
+              "ttl": "12h"
+            }
+          }
+        ]
+      }
+    ],
+    "system_items": [
+      {
+        "type": "text",
+        "text": "Sys",
+        "cache_control": {
+          "type": "ephemeral",
+          "ttl": "1h"
+        }
+      }
+    ]
+  }
+}

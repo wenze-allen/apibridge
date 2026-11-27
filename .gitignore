@@ -1,0 +1,14 @@
+# Build output.
+/build/
+
+# Local test material that must never be committed.
+/deepseek-api-key-for-test.txt
+*.key
+/config.local.json
+
+# The shared C standard is its own repository; its tooling is copied
+# into tooling/ and ci/.
+/c-standards/
+
+# The original design document; docs/design.md is the tracked copy.
+/*.docx

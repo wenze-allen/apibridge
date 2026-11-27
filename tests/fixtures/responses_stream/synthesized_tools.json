@@ -1,0 +1,543 @@
+{
+  "description": "Calls of synthesized tools come back as their native items: custom_tool_call, local_shell_call, apply_patch_call; names go back through the name table.",
+  "request": {
+    "model": "gpt-5.6",
+    "stream": true,
+    "input": "x",
+    "tools": [
+      {
+        "type": "custom",
+        "name": "ns.patch"
+      },
+      {
+        "type": "local_shell"
+      },
+      {
+        "type": "apply_patch"
+      },
+      {
+        "type": "shell"
+      }
+    ]
+  },
+  "events": [
+    {
+      "type": "message_start",
+      "message": {
+        "id": "msg_01",
+        "type": "message",
+        "role": "assistant",
+        "content": [],
+        "model": "claude-test",
+        "usage": {
+          "input_tokens": 100,
+          "cache_creation_input_tokens": 20,
+          "cache_read_input_tokens": 50,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "type": "content_block_start",
+      "index": 0,
+      "content_block": {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "ns_patch_28d4879be6",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 0
+    },
+    {
+      "type": "content_block_start",
+      "index": 1,
+      "content_block": {
+        "type": "tool_use",
+        "id": "t2",
+        "name": "local_shell",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 1,
+      "delta": {
+        "type": "input_json_delta",
+        "partial_json": "{\"command\":[\"ls\"],\"workdir\":\"/w\"}"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 1
+    },
+    {
+      "type": "content_block_start",
+      "index": 2,
+      "content_block": {
+        "type": "tool_use",
+        "id": "t3",
+        "name": "apply_patch",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 2,
+      "delta": {
+        "type": "input_json_delta",
+        "partial_json": "{\"type\":\"delete_file\",\"path\":\"old.c\"}"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 2
+    },
+    {
+      "type": "content_block_start",
+      "index": 3,
+      "content_block": {
+        "type": "tool_use",
+        "id": "t4",
+        "name": "shell",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 3,
+      "delta": {
+        "type": "input_json_delta",
+        "partial_json": "{\"commands\":[\"make\"]}"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 3
+    },
+    {
+      "type": "message_delta",
+      "delta": {
+        "stop_reason": "tool_use",
+        "stop_sequence": null
+      },
+      "usage": {
+        "output_tokens": 30
+      }
+    },
+    {
+      "type": "message_stop"
+    }
+  ],
+  "expect": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "custom",
+              "name": "ns.patch"
+            },
+            {
+              "type": "local_shell"
+            },
+            {
+              "type": "apply_patch"
+            },
+            {
+              "type": "shell"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 0
+      }
+    },
+    {
+      "event": "response.in_progress",
+      "data": {
+        "type": "response.in_progress",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "custom",
+              "name": "ns.patch"
+            },
+            {
+              "type": "local_shell"
+            },
+            {
+              "type": "apply_patch"
+            },
+            {
+              "type": "shell"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 1
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "id": "ctc_000000000000000000000001",
+          "call_id": "t1",
+          "type": "custom_tool_call",
+          "status": "in_progress",
+          "name": "ns.patch",
+          "input": "{}"
+        },
+        "sequence_number": 2
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "id": "ctc_000000000000000000000001",
+          "call_id": "t1",
+          "type": "custom_tool_call",
+          "status": "completed",
+          "name": "ns.patch",
+          "input": "{}"
+        },
+        "sequence_number": 3
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "id": "lsh_000000000000000000000002",
+          "call_id": "t2",
+          "type": "local_shell_call",
+          "status": "in_progress",
+          "action": {
+            "type": "exec",
+            "command": ["ls"],
+            "working_directory": "/w",
+            "env": {}
+          }
+        },
+        "sequence_number": 4
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "id": "lsh_000000000000000000000002",
+          "call_id": "t2",
+          "type": "local_shell_call",
+          "status": "completed",
+          "action": {
+            "type": "exec",
+            "command": ["ls"],
+            "working_directory": "/w",
+            "env": {}
+          }
+        },
+        "sequence_number": 5
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 2,
+        "item": {
+          "id": "apc_000000000000000000000003",
+          "call_id": "t3",
+          "type": "apply_patch_call",
+          "status": "in_progress",
+          "operation": {
+            "type": "delete_file",
+            "path": "old.c"
+          }
+        },
+        "sequence_number": 6
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 2,
+        "item": {
+          "id": "apc_000000000000000000000003",
+          "call_id": "t3",
+          "type": "apply_patch_call",
+          "status": "completed",
+          "operation": {
+            "type": "delete_file",
+            "path": "old.c"
+          }
+        },
+        "sequence_number": 7
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 3,
+        "item": {
+          "id": "sh_000000000000000000000004",
+          "call_id": "t4",
+          "type": "shell_call",
+          "status": "in_progress",
+          "action": {
+            "commands": ["make"]
+          }
+        },
+        "sequence_number": 8
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 3,
+        "item": {
+          "id": "sh_000000000000000000000004",
+          "call_id": "t4",
+          "type": "shell_call",
+          "status": "completed",
+          "action": {
+            "commands": ["make"]
+          }
+        },
+        "sequence_number": 9
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "completed",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [
+            {
+              "id": "ctc_000000000000000000000001",
+              "call_id": "t1",
+              "type": "custom_tool_call",
+              "status": "completed",
+              "name": "ns.patch",
+              "input": "{}"
+            },
+            {
+              "id": "lsh_000000000000000000000002",
+              "call_id": "t2",
+              "type": "local_shell_call",
+              "status": "completed",
+              "action": {
+                "type": "exec",
+                "command": ["ls"],
+                "working_directory": "/w",
+                "env": {}
+              }
+            },
+            {
+              "id": "apc_000000000000000000000003",
+              "call_id": "t3",
+              "type": "apply_patch_call",
+              "status": "completed",
+              "operation": {
+                "type": "delete_file",
+                "path": "old.c"
+              }
+            },
+            {
+              "id": "sh_000000000000000000000004",
+              "call_id": "t4",
+              "type": "shell_call",
+              "status": "completed",
+              "action": {
+                "commands": ["make"]
+              }
+            }
+          ],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "custom",
+              "name": "ns.patch"
+            },
+            {
+              "type": "local_shell"
+            },
+            {
+              "type": "apply_patch"
+            },
+            {
+              "type": "shell"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 170,
+            "input_tokens_details": {
+              "cached_tokens": 50,
+              "cache_write_tokens": 20
+            },
+            "output_tokens": 30,
+            "total_tokens": 200
+          },
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 10
+      }
+    }
+  ],
+  "expect_message": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "ns_patch_28d4879be6",
+        "input": {}
+      },
+      {
+        "type": "tool_use",
+        "id": "t2",
+        "name": "local_shell",
+        "input": {
+          "command": ["ls"],
+          "workdir": "/w"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "t3",
+        "name": "apply_patch",
+        "input": {
+          "type": "delete_file",
+          "path": "old.c"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "t4",
+        "name": "shell",
+        "input": {
+          "commands": ["make"]
+        }
+      }
+    ]
+  },
+  "expect_notes": {
+    "approx": "tools.custom,local_shell,apply_patch,shell"
+  }
+}

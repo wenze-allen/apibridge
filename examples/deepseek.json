@@ -1,0 +1,47 @@
+{
+  "listen": "127.0.0.1:8787",
+  "log_level": "info",
+  "ping_interval_seconds": 10,
+  "store": { "ttl_seconds": 86400, "max_entries": 1000 },
+
+  "backends": {
+    "deepseek-responses": {
+      "protocol": "responses",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_key_file": "../deepseek-api-key-for-test.txt"
+    },
+    "deepseek-messages": {
+      "protocol": "messages",
+      "base_url": "https://api.deepseek.com/anthropic/v1",
+      "api_key_file": "../deepseek-api-key-for-test.txt"
+    }
+  },
+
+  "routes": [
+    { "api": "messages", "model": "claude-*haiku*",
+      "backend": "deepseek-responses", "target_model": "deepseek-flash" },
+    { "api": "messages", "model": "claude-*",
+      "backend": "deepseek-responses", "target_model": "deepseek-v4-pro" },
+    { "api": "messages", "model": "*", "backend": "deepseek-responses" },
+    { "api": "responses", "model": "gpt-*",
+      "backend": "deepseek-messages", "target_model": "deepseek-v4-pro" },
+    { "api": "responses", "model": "*", "backend": "deepseek-messages" }
+  ],
+
+  "models": {
+    "deepseek-flash": {
+      "supports_sampling": true,
+      "effort_levels": ["none", "low", "high", "max"],
+      "supports_mid_system": true,
+      "supports_web_search": false,
+      "default_max_tokens": 32000
+    },
+    "deepseek-*": {
+      "supports_sampling": true,
+      "effort_levels": ["none", "low", "high", "max"],
+      "supports_mid_system": false,
+      "supports_web_search": false,
+      "default_max_tokens": 32000
+    }
+  }
+}

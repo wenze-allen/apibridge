@@ -1,0 +1,77 @@
+{
+  "description": "Incomplete for content_filter maps to refusal.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 1000,
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "response": {
+    "id": "resp_3b",
+    "status": "incomplete",
+    "incomplete_details": {
+      "reason": "content_filter"
+    },
+    "output": [
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Partial",
+            "annotations": [
+              {
+                "type": "url_citation",
+                "url": "https://a"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "id": "msg_resp_3b",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-opus-5-5",
+    "content": [
+      {
+        "type": "text",
+        "text": "Partial"
+      }
+    ],
+    "stop_reason": "refusal",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0
+    }
+  },
+  "expect_status": 200,
+  "expect_notes": {
+    "dropped": "annotations"
+  }
+}

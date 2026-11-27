@@ -1,0 +1,49 @@
+{
+  "description": "temperature and top_p pass through when the capability table allows them; max_tokens below 16 is raised.",
+  "caps": {
+    "supports_sampling": true
+  },
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 5,
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Hi"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Hi"
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 16,
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "reasoning": {
+      "effort": "none"
+    },
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "approx": "max_tokens"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "An item_reference the store does not have is rejected.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "item_reference",
+        "id": "msg_missing"
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "input.item_reference",
+    "reject_message": "item_reference msg_missing is not in the store"
+  }
+}

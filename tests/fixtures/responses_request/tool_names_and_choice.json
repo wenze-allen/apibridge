@@ -1,0 +1,152 @@
+{
+  "description": "Namespaced tool names are sanitized through the name table, consistently in tools, history, and tool_choice; parallel_tool_calls false disables parallel use.",
+  "request": {
+    "model": "gpt-5.6",
+    "tools": [
+      {
+        "type": "function",
+        "name": "mcp.files/read",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        },
+        "strict": false
+      },
+      {
+        "type": "function",
+        "name": "ok_name",
+        "description": "Get weather",
+        "parameters": null,
+        "strict": false
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "name": "mcp.files/read"
+    },
+    "parallel_tool_calls": false,
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "a"
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "call_id": "c1",
+        "name": "mcp.files/read",
+        "arguments": "{}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "c1",
+        "output": "x"
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "a"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "c1",
+            "name": "mcp_files_read_6efd9b5282",
+            "input": {}
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "c1",
+            "content": "x"
+          }
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "name": "mcp_files_read_6efd9b5282",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        }
+      },
+      {
+        "name": "ok_name",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ],
+    "tool_choice": {
+      "type": "tool",
+      "name": "mcp_files_read_6efd9b5282",
+      "disable_parallel_tool_use": true
+    },
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {},
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "a"
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "call_id": "c1",
+        "name": "mcp.files/read",
+        "arguments": "{}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "c1",
+        "output": "x"
+      }
+    ],
+    "system_items": []
+  }
+}

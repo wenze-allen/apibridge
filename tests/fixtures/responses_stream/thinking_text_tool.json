@@ -1,0 +1,670 @@
+{
+  "description": "Thinking, text, then a tool call: a reasoning item with the signature carrier, a message item held until the tool call reveals it as commentary, and a function_call; usage adds cache reads and writes back into input_tokens.",
+  "request": {
+    "model": "gpt-5.6",
+    "stream": true,
+    "input": "x",
+    "reasoning": {
+      "effort": "medium",
+      "summary": "auto"
+    },
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_weather",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        },
+        "strict": false
+      }
+    ]
+  },
+  "events": [
+    {
+      "type": "message_start",
+      "message": {
+        "id": "msg_01",
+        "type": "message",
+        "role": "assistant",
+        "content": [],
+        "model": "claude-test",
+        "usage": {
+          "input_tokens": 100,
+          "cache_creation_input_tokens": 20,
+          "cache_read_input_tokens": 50,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "type": "ping"
+    },
+    {
+      "type": "content_block_start",
+      "index": 0,
+      "content_block": {
+        "type": "thinking",
+        "thinking": "",
+        "signature": ""
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+        "type": "thinking_delta",
+        "thinking": "Need "
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+        "type": "thinking_delta",
+        "thinking": "data."
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+        "type": "signature_delta",
+        "signature": "SIGNATURE"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 0
+    },
+    {
+      "type": "content_block_start",
+      "index": 1,
+      "content_block": {
+        "type": "text",
+        "text": ""
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 1,
+      "delta": {
+        "type": "text_delta",
+        "text": "Let me "
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 1,
+      "delta": {
+        "type": "text_delta",
+        "text": "check."
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 1
+    },
+    {
+      "type": "content_block_start",
+      "index": 2,
+      "content_block": {
+        "type": "tool_use",
+        "id": "toolu_1",
+        "name": "get_weather",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 2,
+      "delta": {
+        "type": "input_json_delta",
+        "partial_json": "{\"city\":"
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 2,
+      "delta": {
+        "type": "input_json_delta",
+        "partial_json": "\"Paris\"}"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 2
+    },
+    {
+      "type": "message_delta",
+      "delta": {
+        "stop_reason": "tool_use",
+        "stop_sequence": null
+      },
+      "usage": {
+        "output_tokens": 30
+      }
+    },
+    {
+      "type": "message_stop"
+    }
+  ],
+  "expect": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": "medium",
+            "summary": "auto"
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "function",
+              "name": "get_weather",
+              "description": "Get weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": ["city"]
+              },
+              "strict": false
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 0
+      }
+    },
+    {
+      "event": "response.in_progress",
+      "data": {
+        "type": "response.in_progress",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": "medium",
+            "summary": "auto"
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "function",
+              "name": "get_weather",
+              "description": "Get weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": ["city"]
+              },
+              "strict": false
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 1
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "id": "rs_000000000000000000000001",
+          "type": "reasoning",
+          "summary": []
+        },
+        "sequence_number": 2
+      }
+    },
+    {
+      "event": "response.reasoning_summary_part.added",
+      "data": {
+        "type": "response.reasoning_summary_part.added",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "part": {
+          "type": "summary_text",
+          "text": ""
+        },
+        "sequence_number": 3
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": "Need ",
+        "sequence_number": 4
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": "data.",
+        "sequence_number": 5
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.done",
+      "data": {
+        "type": "response.reasoning_summary_text.done",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "text": "Need data.",
+        "sequence_number": 6
+      }
+    },
+    {
+      "event": "response.reasoning_summary_part.done",
+      "data": {
+        "type": "response.reasoning_summary_part.done",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "part": {
+          "type": "summary_text",
+          "text": "Need data."
+        },
+        "sequence_number": 7
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "id": "rs_000000000000000000000001",
+          "type": "reasoning",
+          "summary": [
+            {
+              "type": "summary_text",
+              "text": "Need data."
+            }
+          ],
+          "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJTSUdOQVRVUkUifQ=="
+        },
+        "sequence_number": 8
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "id": "msg_000000000000000000000002",
+          "type": "message",
+          "status": "in_progress",
+          "content": [],
+          "role": "assistant"
+        },
+        "sequence_number": 9
+      }
+    },
+    {
+      "event": "response.content_part.added",
+      "data": {
+        "type": "response.content_part.added",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "annotations": [],
+          "logprobs": [],
+          "text": ""
+        },
+        "sequence_number": 10
+      }
+    },
+    {
+      "event": "response.output_text.delta",
+      "data": {
+        "type": "response.output_text.delta",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "Let me ",
+        "logprobs": [],
+        "sequence_number": 11
+      }
+    },
+    {
+      "event": "response.output_text.delta",
+      "data": {
+        "type": "response.output_text.delta",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "check.",
+        "logprobs": [],
+        "sequence_number": 12
+      }
+    },
+    {
+      "event": "response.output_text.done",
+      "data": {
+        "type": "response.output_text.done",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "text": "Let me check.",
+        "logprobs": [],
+        "sequence_number": 13
+      }
+    },
+    {
+      "event": "response.content_part.done",
+      "data": {
+        "type": "response.content_part.done",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "annotations": [],
+          "logprobs": [],
+          "text": "Let me check."
+        },
+        "sequence_number": 14
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "id": "msg_000000000000000000000002",
+          "type": "message",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "annotations": [],
+              "logprobs": [],
+              "text": "Let me check."
+            }
+          ],
+          "role": "assistant",
+          "phase": "commentary"
+        },
+        "sequence_number": 15
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 2,
+        "item": {
+          "id": "fc_000000000000000000000003",
+          "type": "function_call",
+          "status": "in_progress",
+          "arguments": "",
+          "call_id": "toolu_1",
+          "name": "get_weather"
+        },
+        "sequence_number": 16
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000003",
+        "output_index": 2,
+        "delta": "{\"city\":",
+        "sequence_number": 17
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000003",
+        "output_index": 2,
+        "delta": "\"Paris\"}",
+        "sequence_number": 18
+      }
+    },
+    {
+      "event": "response.function_call_arguments.done",
+      "data": {
+        "type": "response.function_call_arguments.done",
+        "item_id": "fc_000000000000000000000003",
+        "output_index": 2,
+        "arguments": "{\"city\":\"Paris\"}",
+        "sequence_number": 19
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 2,
+        "item": {
+          "id": "fc_000000000000000000000003",
+          "type": "function_call",
+          "status": "completed",
+          "arguments": "{\"city\":\"Paris\"}",
+          "call_id": "toolu_1",
+          "name": "get_weather"
+        },
+        "sequence_number": 20
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "completed",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [
+            {
+              "id": "rs_000000000000000000000001",
+              "type": "reasoning",
+              "summary": [
+                {
+                  "type": "summary_text",
+                  "text": "Need data."
+                }
+              ],
+              "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJTSUdOQVRVUkUifQ=="
+            },
+            {
+              "id": "msg_000000000000000000000002",
+              "type": "message",
+              "status": "completed",
+              "content": [
+                {
+                  "type": "output_text",
+                  "annotations": [],
+                  "logprobs": [],
+                  "text": "Let me check."
+                }
+              ],
+              "role": "assistant",
+              "phase": "commentary"
+            },
+            {
+              "id": "fc_000000000000000000000003",
+              "type": "function_call",
+              "status": "completed",
+              "arguments": "{\"city\":\"Paris\"}",
+              "call_id": "toolu_1",
+              "name": "get_weather"
+            }
+          ],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": "medium",
+            "summary": "auto"
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "function",
+              "name": "get_weather",
+              "description": "Get weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": ["city"]
+              },
+              "strict": false
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 170,
+            "input_tokens_details": {
+              "cached_tokens": 50,
+              "cache_write_tokens": 20
+            },
+            "output_tokens": 30,
+            "total_tokens": 200
+          },
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 21
+      }
+    }
+  ],
+  "expect_message": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "Need data.",
+        "signature": "SIGNATURE"
+      },
+      {
+        "type": "text",
+        "text": "Let me check."
+      },
+      {
+        "type": "tool_use",
+        "id": "toolu_1",
+        "name": "get_weather",
+        "input": {
+          "city": "Paris"
+        }
+      }
+    ]
+  },
+  "expect_notes": {}
+}

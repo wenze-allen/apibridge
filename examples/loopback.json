@@ -1,0 +1,31 @@
+{
+  "listen": "127.0.0.1:8788",
+  "log_level": "info",
+
+  "backends": {
+    "self": {
+      "protocol": "responses",
+      "base_url": "http://127.0.0.1:8788/v1"
+    },
+    "deepseek-messages": {
+      "protocol": "messages",
+      "base_url": "https://api.deepseek.com/anthropic/v1",
+      "api_key_file": "../deepseek-api-key-for-test.txt"
+    }
+  },
+
+  "routes": [
+    { "api": "messages", "model": "claude-*",
+      "backend": "self", "target_model": "deepseek-flash" },
+    { "api": "responses", "model": "*", "backend": "deepseek-messages" }
+  ],
+
+  "models": {
+    "deepseek-*": {
+      "supports_sampling": true,
+      "effort_levels": ["none", "low", "high", "max"],
+      "supports_mid_system": true,
+      "supports_web_search": false
+    }
+  }
+}

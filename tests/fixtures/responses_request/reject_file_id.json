@@ -1,0 +1,22 @@
+{
+  "description": "file_id inputs cannot be read by the backend.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_image",
+            "file_id": "file_1"
+          }
+        ]
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "input.content.file_id",
+    "reject_message": "file_id images cannot be read by the Messages backend"
+  }
+}

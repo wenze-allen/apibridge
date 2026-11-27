@@ -1,0 +1,556 @@
+{
+  "description": "Anthropic web search becomes a web_search_call item; web search citations become url_citation annotations over the block's text.",
+  "request": {
+    "model": "gpt-5.6",
+    "stream": true,
+    "input": "news?",
+    "tools": [
+      {
+        "type": "web_search"
+      }
+    ]
+  },
+  "events": [
+    {
+      "type": "message_start",
+      "message": {
+        "id": "msg_01",
+        "type": "message",
+        "role": "assistant",
+        "content": [],
+        "model": "claude-test",
+        "usage": {
+          "input_tokens": 100,
+          "cache_creation_input_tokens": 20,
+          "cache_read_input_tokens": 50,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "type": "content_block_start",
+      "index": 0,
+      "content_block": {
+        "type": "server_tool_use",
+        "id": "srvtoolu_1",
+        "name": "web_search",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+        "type": "input_json_delta",
+        "partial_json": "{\"query\":\"news today\"}"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 0
+    },
+    {
+      "type": "content_block_start",
+      "index": 1,
+      "content_block": {
+        "type": "web_search_tool_result",
+        "tool_use_id": "srvtoolu_1",
+        "content": [
+          {
+            "type": "web_search_result",
+            "url": "https://n.example/1",
+            "title": "One",
+            "encrypted_content": "E",
+            "page_age": null
+          }
+        ]
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 1
+    },
+    {
+      "type": "content_block_start",
+      "index": 2,
+      "content_block": {
+        "type": "text",
+        "text": ""
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 2,
+      "delta": {
+        "type": "citations_delta",
+        "citation": {
+          "type": "web_search_result_location",
+          "url": "https://n.example/1",
+          "title": "One",
+          "cited_text": "c",
+          "encrypted_index": "I"
+        }
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 2,
+      "delta": {
+        "type": "text_delta",
+        "text": "Héadline"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 2
+    },
+    {
+      "type": "message_delta",
+      "delta": {
+        "stop_reason": "end_turn",
+        "stop_sequence": null
+      },
+      "usage": {
+        "output_tokens": 30
+      }
+    },
+    {
+      "type": "message_stop"
+    }
+  ],
+  "expect": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 0
+      }
+    },
+    {
+      "event": "response.in_progress",
+      "data": {
+        "type": "response.in_progress",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 1
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "id": "ws_000000000000000000000001",
+          "type": "web_search_call",
+          "status": "in_progress",
+          "action": {
+            "type": "search",
+            "query": "news today"
+          }
+        },
+        "sequence_number": 2
+      }
+    },
+    {
+      "event": "response.web_search_call.in_progress",
+      "data": {
+        "type": "response.web_search_call.in_progress",
+        "item_id": "ws_000000000000000000000001",
+        "output_index": 0,
+        "sequence_number": 3
+      }
+    },
+    {
+      "event": "response.web_search_call.searching",
+      "data": {
+        "type": "response.web_search_call.searching",
+        "item_id": "ws_000000000000000000000001",
+        "output_index": 0,
+        "sequence_number": 4
+      }
+    },
+    {
+      "event": "response.web_search_call.completed",
+      "data": {
+        "type": "response.web_search_call.completed",
+        "item_id": "ws_000000000000000000000001",
+        "output_index": 0,
+        "sequence_number": 5
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "id": "ws_000000000000000000000001",
+          "type": "web_search_call",
+          "status": "completed",
+          "action": {
+            "type": "search",
+            "query": "news today",
+            "sources": [
+              {
+                "type": "url",
+                "url": "https://n.example/1",
+                "title": "One"
+              }
+            ]
+          }
+        },
+        "sequence_number": 6
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "id": "msg_000000000000000000000002",
+          "type": "message",
+          "status": "in_progress",
+          "content": [],
+          "role": "assistant"
+        },
+        "sequence_number": 7
+      }
+    },
+    {
+      "event": "response.content_part.added",
+      "data": {
+        "type": "response.content_part.added",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "annotations": [],
+          "logprobs": [],
+          "text": ""
+        },
+        "sequence_number": 8
+      }
+    },
+    {
+      "event": "response.output_text.delta",
+      "data": {
+        "type": "response.output_text.delta",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "delta": "Héadline",
+        "logprobs": [],
+        "sequence_number": 9
+      }
+    },
+    {
+      "event": "response.output_text.annotation.added",
+      "data": {
+        "type": "response.output_text.annotation.added",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "annotation_index": 0,
+        "annotation": {
+          "type": "url_citation",
+          "start_index": 0,
+          "end_index": 8,
+          "url": "https://n.example/1",
+          "title": "One"
+        },
+        "sequence_number": 10
+      }
+    },
+    {
+      "event": "response.output_text.done",
+      "data": {
+        "type": "response.output_text.done",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "text": "Héadline",
+        "logprobs": [],
+        "sequence_number": 11
+      }
+    },
+    {
+      "event": "response.content_part.done",
+      "data": {
+        "type": "response.content_part.done",
+        "item_id": "msg_000000000000000000000002",
+        "output_index": 1,
+        "content_index": 0,
+        "part": {
+          "type": "output_text",
+          "annotations": [
+            {
+              "type": "url_citation",
+              "start_index": 0,
+              "end_index": 8,
+              "url": "https://n.example/1",
+              "title": "One"
+            }
+          ],
+          "logprobs": [],
+          "text": "Héadline"
+        },
+        "sequence_number": 12
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "id": "msg_000000000000000000000002",
+          "type": "message",
+          "status": "completed",
+          "content": [
+            {
+              "type": "output_text",
+              "annotations": [
+                {
+                  "type": "url_citation",
+                  "start_index": 0,
+                  "end_index": 8,
+                  "url": "https://n.example/1",
+                  "title": "One"
+                }
+              ],
+              "logprobs": [],
+              "text": "Héadline"
+            }
+          ],
+          "role": "assistant",
+          "phase": "final_answer"
+        },
+        "sequence_number": 13
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "completed",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [
+            {
+              "id": "ws_000000000000000000000001",
+              "type": "web_search_call",
+              "status": "completed",
+              "action": {
+                "type": "search",
+                "query": "news today",
+                "sources": [
+                  {
+                    "type": "url",
+                    "url": "https://n.example/1",
+                    "title": "One"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "msg_000000000000000000000002",
+              "type": "message",
+              "status": "completed",
+              "content": [
+                {
+                  "type": "output_text",
+                  "annotations": [
+                    {
+                      "type": "url_citation",
+                      "start_index": 0,
+                      "end_index": 8,
+                      "url": "https://n.example/1",
+                      "title": "One"
+                    }
+                  ],
+                  "logprobs": [],
+                  "text": "Héadline"
+                }
+              ],
+              "role": "assistant",
+              "phase": "final_answer"
+            }
+          ],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "web_search"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 170,
+            "input_tokens_details": {
+              "cached_tokens": 50,
+              "cache_write_tokens": 20
+            },
+            "output_tokens": 30,
+            "total_tokens": 200
+          },
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 14
+      }
+    }
+  ],
+  "expect_message": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "server_tool_use",
+        "id": "srvtoolu_1",
+        "name": "web_search",
+        "input": {
+          "query": "news today"
+        }
+      },
+      {
+        "type": "web_search_tool_result",
+        "tool_use_id": "srvtoolu_1",
+        "content": [
+          {
+            "type": "web_search_result",
+            "url": "https://n.example/1",
+            "title": "One",
+            "encrypted_content": "E",
+            "page_age": null
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Héadline",
+        "citations": [
+          {
+            "type": "web_search_result_location",
+            "url": "https://n.example/1",
+            "title": "One",
+            "cited_text": "c",
+            "encrypted_index": "I"
+          }
+        ]
+      }
+    ]
+  },
+  "expect_notes": {
+    "approx": "web_search"
+  }
+}

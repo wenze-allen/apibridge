@@ -1,0 +1,85 @@
+{
+  "description": "response.failed becomes an error event with the mapped type and no message_stop.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 1000,
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ],
+    "stream": true
+  },
+  "events": [
+    {
+      "type": "response.created",
+      "response": {
+        "id": "resp_s",
+        "status": "in_progress",
+        "output": []
+      }
+    },
+    {
+      "type": "response.failed",
+      "response": {
+        "id": "resp_s",
+        "status": "failed",
+        "error": {
+          "code": "server_is_overloaded",
+          "message": "Busy"
+        }
+      }
+    }
+  ],
+  "expect": [
+    {
+      "event": "message_start",
+      "data": {
+        "type": "message_start",
+        "message": {
+          "id": "msg_resp_s",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-opus-5-5",
+          "content": [],
+          "stop_reason": null,
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "event": "error",
+      "data": {
+        "type": "error",
+        "error": {
+          "type": "overloaded_error",
+          "message": "Busy"
+        }
+      }
+    }
+  ],
+  "expect_notes": {}
+}

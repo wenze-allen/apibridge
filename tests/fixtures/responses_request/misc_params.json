@@ -1,0 +1,107 @@
+{
+  "description": "Sampling dropped, safety_identifier to metadata.user_id, service_tier default to standard_only, json_object format, verbosity dropped, compaction threshold raised to 50000, max_tool_calls to web search, prompt_cache_key dropped, unknown fields dropped.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "temperature": 0.5,
+    "top_p": 0.5,
+    "safety_identifier": "user-1",
+    "service_tier": "default",
+    "text": {
+      "format": {
+        "type": "json_object"
+      },
+      "verbosity": "low"
+    },
+    "context_management": [
+      {
+        "type": "compaction",
+        "compact_threshold": 1000
+      }
+    ],
+    "max_tool_calls": 4,
+    "tools": [
+      {
+        "type": "web_search",
+        "filters": {
+          "allowed_domains": ["a.com"]
+        },
+        "search_context_size": "low"
+      }
+    ],
+    "prompt_cache_key": "k",
+    "metadata": {
+      "a": "b"
+    },
+    "store": false,
+    "frobnicate": 1
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "output_config": {
+      "format": {
+        "type": "json_schema",
+        "schema": {
+          "type": "object"
+        }
+      }
+    },
+    "tools": [
+      {
+        "type": "web_search_20250305",
+        "name": "web_search",
+        "allowed_domains": ["a.com"],
+        "max_uses": 4
+      }
+    ],
+    "metadata": {
+      "user_id": "user-1"
+    },
+    "service_tier": "standard_only",
+    "context_management": {
+      "edits": [
+        {
+          "type": "compact_20260112",
+          "trigger": {
+            "type": "input_tokens",
+            "value": 50000
+          }
+        }
+      ]
+    },
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "dropped": "frobnicate,web_search.search_context_size,text.verbosity,temperature,top_p,prompt_cache_key,metadata",
+    "approx": "web_search,text.format,context_management"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

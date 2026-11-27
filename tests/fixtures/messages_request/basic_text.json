@@ -1,0 +1,47 @@
+{
+  "description": "System string, sampling parameters on a model that rejects them, top_k, metadata.user_id.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 1024,
+    "system": "You are terse.",
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "top_k": 5,
+    "metadata": {
+      "user_id": "user-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hello"
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "instructions": "You are terse.",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Hello"
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 1024,
+    "reasoning": {
+      "effort": "none"
+    },
+    "safety_identifier": "user-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "prompt_cache_key": "user-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "dropped": "temperature,top_p,top_k"
+  }
+}

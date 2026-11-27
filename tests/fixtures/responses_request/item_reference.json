@@ -1,0 +1,86 @@
+{
+  "description": "item_reference is resolved from the store.",
+  "store_items": [
+    {
+      "type": "message",
+      "id": "msg_old",
+      "role": "user",
+      "content": [
+        {
+          "type": "input_text",
+          "text": "from the store"
+        }
+      ]
+    }
+  ],
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "item_reference",
+        "id": "msg_old"
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "and now"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "from the store"
+          },
+          {
+            "type": "text",
+            "text": "and now"
+          }
+        ]
+      }
+    ],
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "approx": "item_reference"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "id": "msg_old",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "from the store"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "and now"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

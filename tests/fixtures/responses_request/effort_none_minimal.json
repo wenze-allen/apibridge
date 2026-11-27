@@ -1,0 +1,47 @@
+{
+  "description": "effort none disables thinking where possible; minimal becomes low.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "reasoning": {
+      "effort": "none"
+    }
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "thinking": {
+      "type": "disabled"
+    },
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {},
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

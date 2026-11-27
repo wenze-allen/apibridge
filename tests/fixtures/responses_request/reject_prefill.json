@@ -1,0 +1,32 @@
+{
+  "description": "Input ending with an assistant message is prefill, which the backend rejects.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "a"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "partial"
+          }
+        ]
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "input",
+    "reject_message": "input ends with an assistant message; prefill is not supported by the Messages backend"
+  }
+}

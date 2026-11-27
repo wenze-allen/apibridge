@@ -1,0 +1,40 @@
+{
+  "description": "No thinking requested on a backend without effort none: the nearest level is used and the response drops reasoning.",
+  "caps": {
+    "effort_levels": ["low","high"]
+  },
+  "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 100,
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "low"
+    },
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "approx": "reasoning.effort"
+  }
+}

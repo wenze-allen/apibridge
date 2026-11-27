@@ -1,0 +1,121 @@
+{
+  "description": "Adaptive thinking with effort xhigh on a backend without xhigh picks the nearest level; output_config.format becomes text.format with strict false.",
+  "caps": {
+    "effort_levels": ["none","low","medium","high"],
+    "supports_reasoning_context": true
+  },
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "thinking": {
+      "type": "adaptive"
+    },
+    "output_config": {
+      "effort": "xhigh",
+      "format": {
+        "type": "json_schema",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "xlt1:eyJpZCI6InJzXzkiLCJlbmNyeXB0ZWRfY29udGVudCI6IkU5In0="
+          },
+          {
+            "type": "text",
+            "text": "y"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": "z"
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_9",
+        "summary": [],
+        "encrypted_content": "E9"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "y",
+            "annotations": []
+          }
+        ],
+        "phase": "final_answer"
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "z"
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "high",
+      "summary": "auto",
+      "context": "all_turns"
+    },
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "response",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            }
+          }
+        },
+        "strict": false
+      }
+    },
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "approx": "reasoning.effort"
+  }
+}

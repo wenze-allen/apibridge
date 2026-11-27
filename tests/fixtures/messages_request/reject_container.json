@@ -1,0 +1,18 @@
+{
+  "description": "container is rejected.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "container": "cntr_1",
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "container",
+    "reject_message": "container: execution containers have no cross-provider equivalent"
+  }
+}

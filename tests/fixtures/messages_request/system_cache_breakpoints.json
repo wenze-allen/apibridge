@@ -1,0 +1,179 @@
+{
+  "description": "Cached system blocks become a developer message; breakpoints map 5m->30m and 1h->12h; only the last 3 survive; breakpoints on tool results and tools are dropped.",
+  "caps": {
+    "supports_cache_breakpoint": true
+  },
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "system": [
+      {
+        "type": "text",
+        "text": "Part one",
+        "cache_control": {
+          "type": "ephemeral"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Part two",
+        "cache_control": {
+          "type": "ephemeral",
+          "ttl": "1h"
+        }
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        },
+        "cache_control": {
+          "type": "ephemeral"
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Q1",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "toolu_1",
+            "name": "get_weather",
+            "input": {
+              "city": "Oslo"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "toolu_1",
+            "content": "Cold",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Q2",
+            "cache_control": {
+              "type": "ephemeral",
+              "ttl": "1h"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Part one"
+          },
+          {
+            "type": "input_text",
+            "text": "Part two",
+            "prompt_cache_breakpoint": {
+              "ttl": "12h"
+            }
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Q1",
+            "prompt_cache_breakpoint": {
+              "ttl": "30m"
+            }
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "call_id": "toolu_1",
+        "name": "get_weather",
+        "arguments": "{\"city\":\"Oslo\"}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "toolu_1",
+        "output": "Cold"
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Q2",
+            "prompt_cache_breakpoint": {
+              "ttl": "12h"
+            }
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "none"
+    },
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_weather",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        },
+        "strict": false
+      }
+    ],
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "dropped": "cache_control",
+    "approx": "cache_control,system"
+  }
+}

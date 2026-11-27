@@ -1,0 +1,23 @@
+{
+  "description": "Server tools other than web search are rejected rather than pretended.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "tools": [
+      {
+        "type": "code_execution_20250825",
+        "name": "code_execution"
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "tools.type",
+    "reject_message": "tools[0].type code_execution_20250825: this server tool has no equivalent on the Responses backend"
+  }
+}

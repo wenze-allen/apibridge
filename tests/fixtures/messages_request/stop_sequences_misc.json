@@ -1,0 +1,47 @@
+{
+  "description": "stop_sequences are emulated (not sent); service_tier standard_only becomes default; unknown fields and top-level cache_control are recorded.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "stop_sequences": ["END",""],
+    "service_tier": "standard_only",
+    "cache_control": {
+      "type": "ephemeral"
+    },
+    "inference_geo": "us",
+    "stream": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 100,
+    "stream": true,
+    "reasoning": {
+      "effort": "none"
+    },
+    "service_tier": "default",
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "dropped": "inference_geo",
+    "approx": "stop_sequences,cache_control"
+  }
+}

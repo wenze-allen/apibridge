@@ -1,0 +1,17 @@
+{
+  "description": "An unknown message role is rejected.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "messages": [
+      {
+        "role": "tool",
+        "content": "x"
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "messages.role",
+    "reject_message": "messages[0].role: expected user, assistant, or system"
+  }
+}

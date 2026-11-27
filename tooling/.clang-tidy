@@ -1,0 +1,26 @@
+# Small check set. A check is added when a real defect shows it would
+# have been caught.
+#
+# Disabled checks:
+#   bugprone-assignment-in-if-condition: ordinary C, as in
+#     if ((p = f()) == NULL)
+#   bugprone-easily-swappable-parameters: noise on adjacent parameters
+#     of one type
+#   bugprone-narrowing-conversions: duplicates -Wconversion
+#   bugprone-signed-bitwise: C promotes a byte, a mode bit and a
+#     shift count to int before <<, >>, & and |. Those promotions
+#     are not logic errors here.
+#   clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling:
+#     flags memcpy and memset and recommends Annex K functions, absent
+#     from glibc, musl, and the BSD libcs
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-assignment-in-if-condition,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-signed-bitwise,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  portability-*
+HeaderFilterRegex: '.*'

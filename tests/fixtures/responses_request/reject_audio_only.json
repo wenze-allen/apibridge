@@ -1,0 +1,26 @@
+{
+  "description": "Audio is dropped; a user turn left empty is rejected.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_audio",
+            "input_audio": {
+              "data": "AAAA",
+              "format": "wav"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expect_notes": {
+    "dropped": "input_audio",
+    "reject_param": "input.content",
+    "reject_message": "a user turn holds only audio, which the backend cannot read"
+  }
+}

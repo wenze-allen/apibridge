@@ -1,0 +1,60 @@
+{
+  "description": "The client did not enable thinking; reasoning from the backend is dropped.",
+  "caps": {
+    "effort_levels": ["low","high"]
+  },
+  "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 100,
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "response": {
+    "id": "resp_8",
+    "status": "completed",
+    "output": [
+      {
+        "type": "reasoning",
+        "id": "rs_8",
+        "summary": [],
+        "encrypted_content": "E8"
+      },
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Hi"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "id": "msg_resp_8",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-haiku-5-5",
+    "content": [
+      {
+        "type": "text",
+        "text": "Hi"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0
+    }
+  },
+  "expect_status": 200,
+  "expect_notes": {
+    "dropped": "thinking",
+    "approx": "reasoning.effort"
+  }
+}

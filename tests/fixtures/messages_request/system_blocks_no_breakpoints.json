@@ -1,0 +1,51 @@
+{
+  "description": "System blocks are joined with newlines when the backend has no breakpoints; their cache_control is dropped.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "system": [
+      {
+        "type": "text",
+        "text": "A"
+      },
+      {
+        "type": "text",
+        "text": "B",
+        "cache_control": {
+          "type": "ephemeral"
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "instructions": "A\nB",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "none"
+    },
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "dropped": "cache_control"
+  }
+}

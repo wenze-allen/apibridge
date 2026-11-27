@@ -1,0 +1,38 @@
+{
+  "description": "With reject_forced_tool, forced tool use on such a model is rejected.",
+  "caps": {
+    "supports_forced_tool": false
+  },
+  "options": {
+    "reject_forced_tool": true
+  },
+  "request": {
+    "model": "gpt-5.6",
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_weather",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        },
+        "strict": false
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "name": "get_weather"
+    },
+    "input": "x"
+  },
+  "expect_notes": {
+    "reject_param": "tool_choice",
+    "reject_message": "the backend model rejects forced tool use"
+  }
+}

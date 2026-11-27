@@ -1,0 +1,388 @@
+{
+  "description": "custom (grammar), local_shell, shell, and apply_patch tools become synthesized custom tools; their calls and outputs in history map to tool_use and tool_result.",
+  "request": {
+    "model": "gpt-5.6",
+    "tools": [
+      {
+        "type": "custom",
+        "name": "apply_patch_free",
+        "description": "Patch files.",
+        "format": {
+          "type": "grammar",
+          "syntax": "lark",
+          "definition": "start: \"*** Begin\""
+        }
+      },
+      {
+        "type": "local_shell"
+      },
+      {
+        "type": "shell"
+      },
+      {
+        "type": "apply_patch"
+      }
+    ],
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "do it"
+          }
+        ]
+      },
+      {
+        "type": "custom_tool_call",
+        "call_id": "ct1",
+        "name": "apply_patch_free",
+        "input": "*** Begin"
+      },
+      {
+        "type": "local_shell_call",
+        "id": "lsh_1",
+        "call_id": "ls1",
+        "status": "completed",
+        "action": {
+          "type": "exec",
+          "command": ["ls","-l"],
+          "working_directory": "/tmp",
+          "timeout_ms": 1000,
+          "env": {}
+        }
+      },
+      {
+        "type": "shell_call",
+        "call_id": "sh1",
+        "action": {
+          "commands": ["pwd"],
+          "timeout_ms": 500
+        }
+      },
+      {
+        "type": "apply_patch_call",
+        "call_id": "ap1",
+        "operation": {
+          "type": "update_file",
+          "path": "a.c",
+          "diff": "@@"
+        }
+      },
+      {
+        "type": "custom_tool_call_output",
+        "call_id": "ct1",
+        "output": "patched"
+      },
+      {
+        "type": "local_shell_call_output",
+        "call_id": "ls1",
+        "output": "total 0"
+      },
+      {
+        "type": "shell_call_output",
+        "call_id": "sh1",
+        "output": [
+          {
+            "stdout": "/tmp",
+            "stderr": "",
+            "outcome": {
+              "type": "exit",
+              "exit_code": 0
+            }
+          }
+        ]
+      },
+      {
+        "type": "apply_patch_call_output",
+        "call_id": "ap1",
+        "status": "failed",
+        "output": "conflict"
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "next"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "do it"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "ct1",
+            "name": "apply_patch_free",
+            "input": {
+              "input": "*** Begin"
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "ls1",
+            "name": "local_shell",
+            "input": {
+              "command": ["ls","-l"],
+              "workdir": "/tmp",
+              "timeout_ms": 1000,
+              "env": {}
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "sh1",
+            "name": "shell",
+            "input": {
+              "commands": ["pwd"],
+              "timeout_ms": 500
+            }
+          },
+          {
+            "type": "tool_use",
+            "id": "ap1",
+            "name": "apply_patch",
+            "input": {
+              "type": "update_file",
+              "path": "a.c",
+              "diff": "@@"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "ct1",
+            "content": "patched"
+          },
+          {
+            "type": "tool_result",
+            "tool_use_id": "ls1",
+            "content": "total 0"
+          },
+          {
+            "type": "tool_result",
+            "tool_use_id": "sh1",
+            "content": "exit_code: 0\nstdout:\n/tmp\n"
+          },
+          {
+            "type": "tool_result",
+            "tool_use_id": "ap1",
+            "content": "conflict",
+            "is_error": true
+          },
+          {
+            "type": "text",
+            "text": "next"
+          }
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "name": "apply_patch_free",
+        "description": "Patch files.\n\nThe input must follow this lark grammar:\nstart: \"*** Begin\"",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The free-form tool input."
+            }
+          },
+          "required": ["input"]
+        }
+      },
+      {
+        "name": "local_shell",
+        "description": "Runs a command on the user's machine.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "command": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The program and its arguments."
+            },
+            "workdir": {
+              "type": "string",
+              "description": "The working directory."
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "description": "Time limit in milliseconds."
+            }
+          },
+          "required": ["command"]
+        }
+      },
+      {
+        "name": "shell",
+        "description": "Runs shell commands on the user's machine, in order.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "commands": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Shell commands to run in order."
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "description": "Time limit in milliseconds."
+            },
+            "max_output_length": {
+              "type": "integer",
+              "description": "Output length limit in characters."
+            }
+          },
+          "required": ["commands"]
+        }
+      },
+      {
+        "name": "apply_patch",
+        "description": "Creates, updates, or deletes a file. diff is a V4A diff for create_file and update_file.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["create_file","update_file","delete_file"]
+            },
+            "path": {
+              "type": "string",
+              "description": "Path of the file."
+            },
+            "diff": {
+              "type": "string",
+              "description": "The V4A diff."
+            }
+          },
+          "required": ["type","path"]
+        }
+      }
+    ],
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "approx": "tools.custom,local_shell,shell,apply_patch"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "do it"
+          }
+        ]
+      },
+      {
+        "type": "custom_tool_call",
+        "call_id": "ct1",
+        "name": "apply_patch_free",
+        "input": "*** Begin"
+      },
+      {
+        "type": "local_shell_call",
+        "id": "lsh_1",
+        "call_id": "ls1",
+        "status": "completed",
+        "action": {
+          "type": "exec",
+          "command": ["ls","-l"],
+          "working_directory": "/tmp",
+          "timeout_ms": 1000,
+          "env": {}
+        }
+      },
+      {
+        "type": "shell_call",
+        "call_id": "sh1",
+        "action": {
+          "commands": ["pwd"],
+          "timeout_ms": 500
+        }
+      },
+      {
+        "type": "apply_patch_call",
+        "call_id": "ap1",
+        "operation": {
+          "type": "update_file",
+          "path": "a.c",
+          "diff": "@@"
+        }
+      },
+      {
+        "type": "custom_tool_call_output",
+        "call_id": "ct1",
+        "output": "patched"
+      },
+      {
+        "type": "local_shell_call_output",
+        "call_id": "ls1",
+        "output": "total 0"
+      },
+      {
+        "type": "shell_call_output",
+        "call_id": "sh1",
+        "output": [
+          {
+            "stdout": "/tmp",
+            "stderr": "",
+            "outcome": {
+              "type": "exit",
+              "exit_code": 0
+            }
+          }
+        ]
+      },
+      {
+        "type": "apply_patch_call_output",
+        "call_id": "ap1",
+        "status": "failed",
+        "output": "conflict"
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "next"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

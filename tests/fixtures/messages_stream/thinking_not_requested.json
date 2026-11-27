@@ -1,0 +1,166 @@
+{
+  "description": "The client did not enable thinking: reasoning events are dropped from the stream.",
+  "caps": {
+    "effort_levels": ["low","high"]
+  },
+  "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 100,
+    "stream": true,
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "events": [
+    {
+      "type": "response.created",
+      "response": {
+        "id": "resp_s",
+        "status": "in_progress",
+        "output": []
+      }
+    },
+    {
+      "type": "response.output_item.added",
+      "output_index": 0,
+      "item": {
+        "type": "reasoning",
+        "id": "rs_1",
+        "summary": []
+      }
+    },
+    {
+      "type": "response.content_part.added",
+      "output_index": 0,
+      "content_index": 0,
+      "item_id": "rs_1",
+      "part": {
+        "type": "reasoning_text",
+        "text": ""
+      }
+    },
+    {
+      "type": "response.reasoning_text.delta",
+      "output_index": 0,
+      "content_index": 0,
+      "item_id": "rs_1",
+      "delta": "hidden"
+    },
+    {
+      "type": "response.output_item.done",
+      "output_index": 0,
+      "item": {
+        "type": "reasoning",
+        "id": "rs_1",
+        "summary": [],
+        "content": [
+          {
+            "type": "reasoning_text",
+            "text": "hidden"
+          }
+        ]
+      }
+    },
+    {
+      "type": "response.content_part.added",
+      "output_index": 1,
+      "content_index": 0,
+      "item_id": "msg_1",
+      "part": {
+        "type": "output_text",
+        "text": ""
+      }
+    },
+    {
+      "type": "response.output_text.delta",
+      "output_index": 1,
+      "content_index": 0,
+      "item_id": "msg_1",
+      "delta": "Hi"
+    },
+    {
+      "type": "response.completed",
+      "response": {
+        "id": "resp_s",
+        "status": "completed",
+        "output": []
+      }
+    }
+  ],
+  "expect": [
+    {
+      "event": "message_start",
+      "data": {
+        "type": "message_start",
+        "message": {
+          "id": "msg_resp_s",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [],
+          "stop_reason": null,
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "event": "content_block_start",
+      "data": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+          "type": "text",
+          "text": ""
+        }
+      }
+    },
+    {
+      "event": "content_block_delta",
+      "data": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "text_delta",
+          "text": "Hi"
+        }
+      }
+    },
+    {
+      "event": "content_block_stop",
+      "data": {
+        "type": "content_block_stop",
+        "index": 0
+      }
+    },
+    {
+      "event": "message_delta",
+      "data": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "end_turn",
+          "stop_sequence": null
+        },
+        "usage": {
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "event": "message_stop",
+      "data": {
+        "type": "message_stop"
+      }
+    }
+  ],
+  "expect_notes": {
+    "dropped": "thinking",
+    "approx": "reasoning.effort"
+  }
+}

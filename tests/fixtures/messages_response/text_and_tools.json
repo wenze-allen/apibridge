@@ -1,0 +1,139 @@
+{
+  "description": "Reasoning summary, text, and two function calls; usage with cache reads and writes.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 1000,
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "response": {
+    "id": "resp_1",
+    "object": "response",
+    "status": "completed",
+    "model": "gpt-test",
+    "output": [
+      {
+        "type": "reasoning",
+        "id": "rs_1",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "Part A"
+          },
+          {
+            "type": "summary_text",
+            "text": "Part B"
+          }
+        ],
+        "encrypted_content": "gAAAA"
+      },
+      {
+        "type": "message",
+        "id": "msg_1",
+        "role": "assistant",
+        "phase": "commentary",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Checking.",
+            "annotations": []
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "id": "fc_1",
+        "call_id": "call_1",
+        "name": "get_weather",
+        "arguments": "{\"city\":\"Paris\"}"
+      },
+      {
+        "type": "function_call",
+        "id": "fc_2",
+        "call_id": "call_2",
+        "name": "get_weather",
+        "arguments": "{\"city\":\"Rome\"}"
+      }
+    ],
+    "usage": {
+      "input_tokens": 1000,
+      "input_tokens_details": {
+        "cached_tokens": 800,
+        "cache_write_tokens": 100
+      },
+      "output_tokens": 50,
+      "output_tokens_details": {
+        "reasoning_tokens": 20
+      },
+      "total_tokens": 1050
+    }
+  },
+  "expect": {
+    "id": "msg_resp_1",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-opus-5-5",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "Part A\n\nPart B",
+        "signature": "xlt1:eyJpZCI6InJzXzEiLCJlbmNyeXB0ZWRfY29udGVudCI6ImdBQUFBIn0="
+      },
+      {
+        "type": "text",
+        "text": "Checking."
+      },
+      {
+        "type": "tool_use",
+        "id": "call_1",
+        "name": "get_weather",
+        "input": {
+          "city": "Paris"
+        }
+      },
+      {
+        "type": "tool_use",
+        "id": "call_2",
+        "name": "get_weather",
+        "input": {
+          "city": "Rome"
+        }
+      }
+    ],
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 100,
+      "cache_creation_input_tokens": 100,
+      "cache_read_input_tokens": 800,
+      "output_tokens": 50,
+      "output_tokens_details": {
+        "thinking_tokens": 20
+      }
+    }
+  },
+  "expect_status": 200,
+  "expect_notes": {}
+}

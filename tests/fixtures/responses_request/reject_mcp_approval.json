@@ -1,0 +1,19 @@
+{
+  "description": "MCP tools must not require approval.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "tools": [
+      {
+        "type": "mcp",
+        "server_label": "d",
+        "server_url": "https://m",
+        "require_approval": "always"
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "tools.require_approval",
+    "reject_message": "mcp tools need require_approval: never; the Messages backend cannot pause for approval"
+  }
+}

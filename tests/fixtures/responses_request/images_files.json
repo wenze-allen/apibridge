@@ -1,0 +1,141 @@
+{
+  "description": "Image data URIs and URLs, PDF and plain-text files; detail is dropped.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_image",
+            "image_url": "data:image/jpeg;base64,/9j/4AAQ",
+            "detail": "high"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://example.com/a.png"
+          },
+          {
+            "type": "input_file",
+            "filename": "r.pdf",
+            "file_data": "data:application/pdf;base64,JVBERi0x"
+          },
+          {
+            "type": "input_file",
+            "filename": "n.txt",
+            "file_data": "data:text/plain;base64,aGVsbG8="
+          },
+          {
+            "type": "input_file",
+            "file_url": "https://example.com/doc.pdf"
+          },
+          {
+            "type": "input_text",
+            "text": "Summarize."
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "image",
+            "source": {
+              "type": "base64",
+              "media_type": "image/jpeg",
+              "data": "/9j/4AAQ"
+            }
+          },
+          {
+            "type": "image",
+            "source": {
+              "type": "url",
+              "url": "https://example.com/a.png"
+            }
+          },
+          {
+            "type": "document",
+            "source": {
+              "type": "base64",
+              "media_type": "application/pdf",
+              "data": "JVBERi0x"
+            },
+            "title": "r.pdf"
+          },
+          {
+            "type": "document",
+            "source": {
+              "type": "text",
+              "media_type": "text/plain",
+              "data": "hello"
+            },
+            "title": "n.txt"
+          },
+          {
+            "type": "document",
+            "source": {
+              "type": "url",
+              "url": "https://example.com/doc.pdf"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Summarize."
+          }
+        ]
+      }
+    ],
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "dropped": "input_image.detail",
+    "approx": "input_file"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_image",
+            "image_url": "data:image/jpeg;base64,/9j/4AAQ",
+            "detail": "high"
+          },
+          {
+            "type": "input_image",
+            "image_url": "https://example.com/a.png"
+          },
+          {
+            "type": "input_file",
+            "filename": "r.pdf",
+            "file_data": "data:application/pdf;base64,JVBERi0x"
+          },
+          {
+            "type": "input_file",
+            "filename": "n.txt",
+            "file_data": "data:text/plain;base64,aGVsbG8="
+          },
+          {
+            "type": "input_file",
+            "file_url": "https://example.com/doc.pdf"
+          },
+          {
+            "type": "input_text",
+            "text": "Summarize."
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

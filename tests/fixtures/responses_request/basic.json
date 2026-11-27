@@ -1,0 +1,56 @@
+{
+  "description": "instructions + string input; max_output_tokens absent uses the capability default; reasoning effort and summary map to adaptive thinking with display summarized; automatic caching is on.",
+  "request": {
+    "model": "gpt-5.6",
+    "instructions": "Be brief.",
+    "input": "Hello",
+    "reasoning": {
+      "effort": "high",
+      "summary": "auto"
+    },
+    "stream": true
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "system": "Be brief.",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Hello"
+          }
+        ]
+      }
+    ],
+    "stream": true,
+    "thinking": {
+      "type": "adaptive",
+      "display": "summarized"
+    },
+    "output_config": {
+      "effort": "high"
+    },
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {},
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Hello"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

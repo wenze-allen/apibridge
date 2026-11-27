@@ -1,0 +1,70 @@
+{
+  "description": "A mid-conversation system message (as Claude Code sends after the user turn) becomes a developer message in place; its cache_control becomes a breakpoint.",
+  "caps": {
+    "supports_cache_breakpoint": true
+  },
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Hi"
+          }
+        ]
+      },
+      {
+        "role": "system",
+        "content": [
+          {
+            "type": "text",
+            "text": "Reminder: be brief.",
+            "cache_control": {
+              "type": "ephemeral"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Hi"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Reminder: be brief.",
+            "prompt_cache_breakpoint": {
+              "ttl": "30m"
+            }
+          }
+        ]
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "none"
+    },
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "approx": "cache_control"
+  }
+}

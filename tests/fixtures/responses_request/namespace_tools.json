@@ -1,0 +1,197 @@
+{
+  "description": "Namespace tools flatten in order to <namespace>__<name>; names over 64 bytes get the hashed form; history calls with a namespace map the same way.",
+  "request": {
+    "model": "gpt-5.6",
+    "tools": [
+      {
+        "type": "function",
+        "name": "exec_command",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "type": "namespace",
+        "name": "multi_agent_v1",
+        "description": "Sub-agents.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "close_agent",
+            "description": "Close an agent.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string"
+                }
+              },
+              "required": ["target"]
+            },
+            "strict": false
+          },
+          {
+            "type": "custom",
+            "name": "note"
+          }
+        ]
+      },
+      {
+        "type": "namespace",
+        "name": "mcp__codex_apps__a_connector_with_a_rather_long_name",
+        "description": "Long.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "search_everything",
+            "description": "Close an agent.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string"
+                }
+              },
+              "required": ["target"]
+            },
+            "strict": false
+          }
+        ]
+      }
+    ],
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": "go"
+      },
+      {
+        "type": "function_call",
+        "call_id": "c1",
+        "namespace": "multi_agent_v1",
+        "name": "close_agent",
+        "arguments": "{\"target\":\"a1\"}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "c1",
+        "output": "closed"
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "go"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "c1",
+            "name": "multi_agent_v1__close_agent",
+            "input": {
+              "target": "a1"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "c1",
+            "content": "closed"
+          }
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "name": "exec_command",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "multi_agent_v1__close_agent",
+        "description": "Close an agent.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string"
+            }
+          },
+          "required": ["target"]
+        }
+      },
+      {
+        "name": "multi_agent_v1__note",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "The free-form tool input."
+            }
+          },
+          "required": ["input"]
+        }
+      },
+      {
+        "name": "mcp__codex_apps__a_connector_with_a_rather_long_name__442aa9a5c9",
+        "description": "Close an agent.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string"
+            }
+          },
+          "required": ["target"]
+        }
+      }
+    ],
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "approx": "tools.custom"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": "go"
+      },
+      {
+        "type": "function_call",
+        "call_id": "c1",
+        "namespace": "multi_agent_v1",
+        "name": "close_agent",
+        "arguments": "{\"target\":\"a1\"}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "c1",
+        "output": "closed"
+      }
+    ],
+    "system_items": []
+  }
+}

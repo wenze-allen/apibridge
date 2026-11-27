@@ -1,0 +1,93 @@
+{
+  "description": "Raw reasoning_text content (DeepSeek) becomes thinking and the carrier records its kind; built-in tool records are dropped; unknown incomplete reasons map to end_turn.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 1000,
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "response": {
+    "id": "resp_6",
+    "status": "incomplete",
+    "incomplete_details": {
+      "reason": "max_messages"
+    },
+    "output": [
+      {
+        "type": "reasoning",
+        "id": "rs_6",
+        "summary": [],
+        "content": [
+          {
+            "type": "reasoning_text",
+            "text": "raw thoughts"
+          }
+        ],
+        "encrypted_content": "resp_6-0"
+      },
+      {
+        "type": "web_search_call",
+        "id": "ws_1",
+        "status": "completed"
+      },
+      {
+        "type": "message",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Answer"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "id": "msg_resp_6",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-opus-5-5",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "raw thoughts",
+        "signature": "xlt1:eyJpZCI6InJzXzYiLCJlbmNyeXB0ZWRfY29udGVudCI6InJlc3BfNi0wIiwia2luZCI6InJlYXNvbmluZ190ZXh0In0="
+      },
+      {
+        "type": "text",
+        "text": "Answer"
+      }
+    ],
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0
+    }
+  },
+  "expect_status": 200,
+  "expect_notes": {
+    "dropped": "web_search_call"
+  }
+}

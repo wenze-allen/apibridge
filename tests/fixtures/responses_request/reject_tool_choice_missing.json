@@ -1,0 +1,32 @@
+{
+  "description": "tool_choice naming a tool that is not declared is rejected.",
+  "request": {
+    "model": "gpt-5.6",
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_weather",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          },
+          "required": ["city"]
+        },
+        "strict": false
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "name": "nope"
+    },
+    "input": "x"
+  },
+  "expect_notes": {
+    "reject_param": "tool_choice.name",
+    "reject_message": "tool_choice names nope, which is not in tools"
+  }
+}

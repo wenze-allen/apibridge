@@ -1,0 +1,55 @@
+{
+  "description": "effort minimal becomes low, the lowest effort a Messages backend takes; summary detailed asks for a summarized display; without automatic caching no top-level cache_control is sent.",
+  "caps": {
+    "can_disable_thinking": false,
+    "supports_auto_cache": false
+  },
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "reasoning": {
+      "effort": "minimal",
+      "summary": "detailed"
+    }
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "thinking": {
+      "type": "adaptive",
+      "display": "summarized"
+    },
+    "output_config": {
+      "effort": "low"
+    }
+  },
+  "expect_notes": {
+    "approx": "reasoning.effort"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

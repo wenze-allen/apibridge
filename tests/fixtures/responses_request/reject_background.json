@@ -1,0 +1,12 @@
+{
+  "description": "Background responses are not implemented.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": "x",
+    "background": true
+  },
+  "expect_notes": {
+    "reject_param": "background",
+    "reject_message": "background responses are not implemented"
+  }
+}
