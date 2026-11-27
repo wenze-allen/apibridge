@@ -26,7 +26,14 @@ struct messages_ctx {
 	bool stream;
 	bool thinking_omitted;
 	bool thinking_off; /* the client did not enable thinking */
-	bool count_only;   /* count_tokens: max_tokens is optional */
+	/*
+	 * Commentary messages become thinking blocks. Without
+	 * phase_at_start, message text is held until the item ends,
+	 * because only then is its phase final.
+	 */
+	bool commentary_as_thinking;
+	bool phase_at_start;
+	bool count_only; /* count_tokens: max_tokens is optional */
 };
 
 void messages_ctx_free(struct messages_ctx *ctx);
@@ -49,6 +56,12 @@ size_t messages_strip_reasoning(struct json *converted);
  */
 struct json *messages_convert_response(const struct json *resp,
     const struct messages_ctx *ctx, struct degrade *d, int *status);
+
+/*
+ * The signature of a thinking block that shows a commentary message:
+ * a carrier of the text, so the next turn can restore the message.
+ */
+char *messages_commentary_signature(const char *text, size_t len);
 
 /* Anthropic error bodies. */
 struct json *messages_error(const char *type, const char *message);

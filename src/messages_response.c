@@ -156,6 +156,37 @@ reasoning_to_thinking(const struct json *item, const struct messages_ctx *ctx)
 	return block;
 }
 
+char *
+messages_commentary_signature(const char *text, size_t len)
+{
+	struct json *carried;
+	char *sig;
+
+	carried = json_new_object();
+	json_set_str(carried, "kind", "commentary");
+	json_set(carried, "text", json_new_strn(text, len));
+	sig = carrier_encode(carried);
+	json_free(carried);
+	return sig;
+}
+
+static struct json *
+commentary_block(const struct messages_ctx *ctx, const char *text, size_t len)
+{
+	struct json *b;
+	char *sig;
+
+	b = json_new_object();
+	json_set_str(b, "type", "thinking");
+	json_set(b, "thinking",
+	    ctx->thinking_omitted ? json_new_str("") :
+				    json_new_strn(text, len));
+	sig = messages_commentary_signature(text, len);
+	json_set_str(b, "signature", sig);
+	free(sig);
+	return b;
+}
+
 static struct json *
 text_block(const char *text, size_t len)
 {
@@ -278,6 +309,8 @@ messages_convert_response(const struct json *resp,
 				    reasoning_to_thinking(item, ctx));
 		} else if (str_eq(type, "message")) {
 			const struct json *parts = json_get(item, "content");
+			bool commentary = ctx->commentary_as_thinking &&
+			    json_is_str(json_get(item, "phase"), "commentary");
 
 			for (j = 0; j < json_len(parts); j++) {
 				const struct json *p = parts->kids[j];
@@ -288,7 +321,10 @@ messages_convert_response(const struct json *resp,
 				    json_is(t = json_get(p, "text"),
 					JSON_STRING)) {
 					json_push(content,
-					    text_block(t->str, t->len));
+					    commentary ?
+						commentary_block(ctx, t->str,
+						    t->len) :
+						text_block(t->str, t->len));
 					if (json_len(
 						json_get(p, "annotations")) > 0)
 						degrade_drop(d, "annotations",

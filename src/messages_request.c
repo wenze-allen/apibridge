@@ -482,6 +482,25 @@ fail:
 	return false;
 }
 
+/*
+ * A thinking block that carries commentary (commentary_as_thinking)
+ * goes back as the commentary message it was.
+ */
+static struct json *
+commentary_message(struct conv *cv, const char *text)
+{
+	struct json *item, *part;
+
+	item = new_message_item("assistant");
+	part = json_push(json_get(item, "content"),
+	    new_part("output_text", text != NULL ? text : "",
+		text != NULL ? strlen(text) : 0));
+	json_set(part, "annotations", json_new_array());
+	if (cv->caps->supports_phase)
+		json_set_str(item, "phase", "commentary");
+	return item;
+}
+
 /* Restores a reasoning item from a thinking block that carries one. */
 static struct json *
 restore_reasoning(struct conv *cv, const char *carried, const char *text)
@@ -498,6 +517,11 @@ restore_reasoning(struct conv *cv, const char *carried, const char *text)
 	id = json_get_str(obj, "id");
 	enc = json_get_str(obj, "encrypted_content");
 	kind = json_get_str(obj, "kind");
+	if (str_eq(kind, "commentary")) {
+		item = commentary_message(cv, json_get_str(obj, "text"));
+		json_free(obj);
+		return item;
+	}
 	if (enc == NULL || !cv->caps->supports_encrypted_reasoning) {
 		json_free(obj);
 		degrade_drop(cv->d, "thinking",
@@ -840,6 +864,9 @@ convert_thinking(struct conv *cv, const struct json *req,
 		on = false;
 	}
 	ctx->thinking_off = !on;
+	/* A client that did not ask for thinking gets commentary as text. */
+	ctx->commentary_as_thinking = on && cv->caps->commentary_as_thinking;
+	ctx->phase_at_start = cv->caps->phase_at_start;
 	if (!cv->caps->supports_reasoning) {
 		if (on)
 			degrade_drop(cv->d, "thinking",

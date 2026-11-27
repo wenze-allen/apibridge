@@ -1,0 +1,255 @@
+{
+  "description": "Without phase_at_start, message text is held until the item ends, because the phase can change (DeepSeek reports final_answer first, commentary at the end); it then goes out whole as thinking.",
+  "caps": {
+    "commentary_as_thinking": true
+  },
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 500,
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ],
+    "stream": true
+  },
+  "events": [
+    {
+      "type": "response.created",
+      "response": {
+        "id": "resp_c",
+        "status": "in_progress"
+      }
+    },
+    {
+      "type": "response.output_item.added",
+      "output_index": 0,
+      "item": {
+        "type": "message",
+        "id": "msg_0",
+        "phase": "final_answer",
+        "content": []
+      }
+    },
+    {
+      "type": "response.content_part.added",
+      "output_index": 0,
+      "content_index": 0,
+      "item_id": "msg_0",
+      "part": {
+        "type": "output_text",
+        "text": ""
+      }
+    },
+    {
+      "type": "response.output_text.delta",
+      "output_index": 0,
+      "content_index": 0,
+      "item_id": "msg_0",
+      "delta": "Let me"
+    },
+    {
+      "type": "response.output_text.delta",
+      "output_index": 0,
+      "content_index": 0,
+      "item_id": "msg_0",
+      "delta": " check the weather."
+    },
+    {
+      "type": "response.content_part.done",
+      "output_index": 0,
+      "content_index": 0,
+      "item_id": "msg_0",
+      "part": {
+        "type": "output_text",
+        "text": "Let me check the weather."
+      }
+    },
+    {
+      "type": "response.output_item.done",
+      "output_index": 0,
+      "item": {
+        "type": "message",
+        "id": "msg_0",
+        "phase": "commentary",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Let me check the weather."
+          }
+        ]
+      }
+    },
+    {
+      "type": "response.output_item.added",
+      "output_index": 1,
+      "item": {
+        "type": "function_call",
+        "id": "fc_1",
+        "call_id": "call_1",
+        "name": "get_weather",
+        "arguments": ""
+      }
+    },
+    {
+      "type": "response.function_call_arguments.delta",
+      "output_index": 1,
+      "item_id": "fc_1",
+      "delta": "{\"city\":\"Paris\"}"
+    },
+    {
+      "type": "response.output_item.done",
+      "output_index": 1,
+      "item": {
+        "type": "function_call",
+        "id": "fc_1",
+        "call_id": "call_1",
+        "name": "get_weather",
+        "arguments": "{\"city\":\"Paris\"}"
+      }
+    },
+    {
+      "type": "response.completed",
+      "response": {
+        "id": "resp_c",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 12
+        }
+      }
+    }
+  ],
+  "expect": [
+    {
+      "event": "message_start",
+      "data": {
+        "type": "message_start",
+        "message": {
+          "id": "msg_resp_c",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-opus-5-5",
+          "content": [],
+          "stop_reason": null,
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "event": "content_block_start",
+      "data": {
+        "type": "content_block_start",
+        "index": 0,
+        "content_block": {
+          "type": "thinking",
+          "thinking": "",
+          "signature": ""
+        }
+      }
+    },
+    {
+      "event": "content_block_delta",
+      "data": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "thinking_delta",
+          "thinking": "Let me check the weather."
+        }
+      }
+    },
+    {
+      "event": "content_block_delta",
+      "data": {
+        "type": "content_block_delta",
+        "index": 0,
+        "delta": {
+          "type": "signature_delta",
+          "signature": "xlt1:eyJraW5kIjoiY29tbWVudGFyeSIsInRleHQiOiJMZXQgbWUgY2hlY2sgdGhlIHdlYXRoZXIuIn0="
+        }
+      }
+    },
+    {
+      "event": "content_block_stop",
+      "data": {
+        "type": "content_block_stop",
+        "index": 0
+      }
+    },
+    {
+      "event": "content_block_start",
+      "data": {
+        "type": "content_block_start",
+        "index": 1,
+        "content_block": {
+          "type": "tool_use",
+          "id": "call_1",
+          "name": "get_weather",
+          "input": {}
+        }
+      }
+    },
+    {
+      "event": "content_block_delta",
+      "data": {
+        "type": "content_block_delta",
+        "index": 1,
+        "delta": {
+          "type": "input_json_delta",
+          "partial_json": "{\"city\":\"Paris\"}"
+        }
+      }
+    },
+    {
+      "event": "content_block_stop",
+      "data": {
+        "type": "content_block_stop",
+        "index": 1
+      }
+    },
+    {
+      "event": "message_delta",
+      "data": {
+        "type": "message_delta",
+        "delta": {
+          "stop_reason": "tool_use",
+          "stop_sequence": null
+        },
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 12
+        }
+      }
+    },
+    {
+      "event": "message_stop",
+      "data": {
+        "type": "message_stop"
+      }
+    }
+  ],
+  "expect_notes": {}
+}

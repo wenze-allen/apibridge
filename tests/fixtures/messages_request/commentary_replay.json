@@ -1,0 +1,123 @@
+{
+  "description": "A thinking block that carries commentary goes back to the Responses backend as the commentary message it was.",
+  "caps": {
+    "commentary_as_thinking": true
+  },
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "thinking": {
+      "type": "adaptive"
+    },
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "Let me check the weather.",
+            "signature": "xlt1:eyJraW5kIjoiY29tbWVudGFyeSIsInRleHQiOiJMZXQgbWUgY2hlY2sgdGhlIHdlYXRoZXIuIn0="
+          },
+          {
+            "type": "tool_use",
+            "id": "call_1",
+            "name": "get_weather",
+            "input": {
+              "city": "Paris"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "call_1",
+            "content": "Sunny"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Let me check the weather.",
+            "annotations": []
+          }
+        ],
+        "phase": "commentary"
+      },
+      {
+        "type": "function_call",
+        "call_id": "call_1",
+        "name": "get_weather",
+        "arguments": "{\"city\":\"Paris\"}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "call_1",
+        "output": "Sunny"
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "high",
+      "summary": "auto"
+    },
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_weather",
+        "description": "Get weather",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          }
+        },
+        "strict": false
+      }
+    ],
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {}
+}

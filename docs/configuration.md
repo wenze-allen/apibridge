@@ -123,6 +123,8 @@ Fields used when the model is behind a Responses backend (direction
 | `supports_cache_breakpoint` | `false` | Accepts `prompt_cache_breakpoint` on content parts |
 | `supports_phase` | `true` | Accepts `phase` on replayed assistant messages |
 | `supports_reasoning_context` | `false` | Accepts `reasoning.context: all_turns` |
+| `commentary_as_thinking` | `false` | Shows `phase: commentary` messages as thinking blocks, for clients that enable thinking |
+| `phase_at_start` | `false` | The phase in `output_item.added` is final, so commentary can stream as thinking without holding message text until the item ends |
 | `supports_input_tokens` | `false` | Has `/responses/input_tokens`, used by `count_tokens`; otherwise `count_tokens` estimates, calibrated against the counts the backend reports |
 | `effort_levels` | all | Accepted levels among `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` |
 

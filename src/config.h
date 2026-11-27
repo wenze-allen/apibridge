@@ -54,6 +54,8 @@ struct model_caps {
 	bool supports_reasoning;
 	bool supports_reasoning_context;
 	bool supports_input_tokens;
+	bool commentary_as_thinking; /* show commentary as thinking */
+	bool phase_at_start;	     /* output_item.added has the final phase */
 	/* Messages backends. */
 	bool can_disable_thinking;
 	bool supports_thinking_display;

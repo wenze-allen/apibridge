@@ -1,0 +1,85 @@
+{
+  "description": "commentary_as_thinking does not apply when the client did not enable thinking: commentary stays text.",
+  "caps": {
+    "commentary_as_thinking": true,
+    "effort_levels": ["none","low","high"]
+  },
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 500,
+    "tools": [
+      {
+        "name": "get_weather",
+        "description": "Get weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "response": {
+    "id": "resp_c",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "phase": "commentary",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "Let me check the weather."
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "call_id": "call_1",
+        "name": "get_weather",
+        "arguments": "{\"city\":\"Paris\"}"
+      }
+    ],
+    "usage": {
+      "input_tokens": 10,
+      "output_tokens": 12
+    }
+  },
+  "expect": {
+    "id": "msg_resp_c",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-opus-5-5",
+    "content": [
+      {
+        "type": "text",
+        "text": "Let me check the weather."
+      },
+      {
+        "type": "tool_use",
+        "id": "call_1",
+        "name": "get_weather",
+        "input": {
+          "city": "Paris"
+        }
+      }
+    ],
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "usage": {
+      "input_tokens": 10,
+      "output_tokens": 12
+    }
+  },
+  "expect_status": 200,
+  "expect_notes": {}
+}

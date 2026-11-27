@@ -258,8 +258,13 @@ backend drops blocks that fail the check instead of returning 400.
   reject it; a forced choice becomes `auto` and is recorded. Messages
   backends get `anthropic-version: 2026-10-21`, the version the design
   is written against. Both are configurable.
-- **Not implemented:** the CLIProxyAPI option that turns commentary
-  into thinking, which the design calls optional. A message item's
-  phase may arrive only with its last event, so the option would hold
-  back every message's text until it ends, delaying all streamed
-  text; Claude Code shows commentary as text without it.
+- **Commentary as thinking** (the design's optional CLIProxyAPI
+  behavior) is off by default; `commentary_as_thinking` turns it on for
+  clients that enable thinking. A commentary message becomes a
+  thinking block whose signature carries `{"kind": "commentary",
+  "text"}`, and the next turn restores the commentary message. The
+  phase a backend reports when a message starts may change by its end
+  (DeepSeek adds a message as `final_answer` and finishes it as
+  `commentary`), so message text is held until the item ends unless
+  `phase_at_start` says the backend commits the phase up front. Held
+  text reaches the client in one piece, later than it would stream.

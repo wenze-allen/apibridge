@@ -25,6 +25,19 @@ enum open_kind {
 	OPEN_NONE,
 	OPEN_THINKING,
 	OPEN_TEXT,
+	OPEN_COMMENTARY, /* a commentary message shown as thinking */
+};
+
+/* How a message item's parts are emitted (commentary_as_thinking). */
+enum item_mode {
+	MODE_TEXT,
+	MODE_COMMENTARY,
+	MODE_HOLD, /* phase not final yet: keep the text until the item ends */
+};
+
+struct item {
+	long long output_index;
+	enum item_mode mode;
 };
 
 struct call {
@@ -58,6 +71,8 @@ struct messages_stream {
 	struct part **parts;
 	size_t nparts;
 	size_t capparts;
+	struct item *items;
+	size_t nitems;
 	struct json **deferred;
 	size_t ndeferred;
 	size_t capdeferred;
@@ -83,6 +98,8 @@ struct messages_stream {
 	bool replaying;
 };
 
+static void finish_part(struct messages_stream *s, long long oi, long long ci,
+    const struct json *part, struct buf *out);
 static void handle_content(struct messages_stream *s, const char *type,
     const struct json *ev, struct buf *out);
 
@@ -124,6 +141,7 @@ messages_stream_free(struct messages_stream *s)
 		free(s->parts[i]);
 	}
 	free((void *)s->parts);
+	free(s->items);
 	for (i = 0; i < s->ndeferred; i++)
 		json_free(s->deferred[i]);
 	free((void *)s->deferred);
@@ -293,6 +311,17 @@ close_open(struct messages_stream *s, struct buf *out)
 		free(sig);
 		block_stop(s->open_index, out);
 		break;
+	case OPEN_COMMENTARY:
+		sig = messages_commentary_signature(buf_str(
+							&s->open_part->text),
+		    s->open_part->text.len);
+		block_delta(s->open_index, "signature_delta", "signature", sig,
+		    strlen(sig), out);
+		free(sig);
+		block_stop(s->open_index, out);
+		s->open_part->closed = true;
+		s->open_part = NULL;
+		break;
 	case OPEN_NONE:
 		break;
 	}
@@ -385,6 +414,151 @@ open_text(struct messages_stream *s, struct part *p, struct buf *out)
 	s->open_index = block_start(s, block, out);
 	s->open = OPEN_TEXT;
 	s->open_part = p;
+}
+
+static enum item_mode
+mode_for(const struct messages_stream *s, const char *phase)
+{
+	if (!s->ctx->commentary_as_thinking)
+		return MODE_TEXT;
+	if (!s->ctx->phase_at_start)
+		return MODE_HOLD;
+	return str_eq(phase, "commentary") ? MODE_COMMENTARY : MODE_TEXT;
+}
+
+static enum item_mode
+item_mode(struct messages_stream *s, long long oi)
+{
+	size_t i;
+
+	for (i = 0; i < s->nitems; i++) {
+		if (s->items[i].output_index == oi)
+			return s->items[i].mode;
+	}
+	return mode_for(s, NULL);
+}
+
+static void
+set_item_mode(struct messages_stream *s, long long oi, enum item_mode mode)
+{
+	size_t i;
+
+	for (i = 0; i < s->nitems; i++) {
+		if (s->items[i].output_index == oi) {
+			s->items[i].mode = mode;
+			return;
+		}
+	}
+	s->items = xrealloc(s->items, (s->nitems + 1) * sizeof(*s->items));
+	s->items[s->nitems].output_index = oi;
+	s->items[s->nitems].mode = mode;
+	s->nitems++;
+}
+
+static void
+open_commentary(struct messages_stream *s, struct part *p, struct buf *out)
+{
+	struct json *block;
+
+	if (s->open == OPEN_COMMENTARY && s->open_part == p)
+		return;
+	close_open(s, out);
+	block = json_new_object();
+	json_set_str(block, "type", "thinking");
+	json_set_str(block, "thinking", "");
+	json_set_str(block, "signature", "");
+	s->open_index = block_start(s, block, out);
+	s->open = OPEN_COMMENTARY;
+	s->open_part = p;
+}
+
+static void
+commentary_text(struct messages_stream *s, struct part *p, const char *text,
+    size_t len, struct buf *out)
+{
+	buf_add(&p->text, text, len);
+	if (!s->ctx->thinking_omitted)
+		block_delta(s->open_index, "thinking_delta", "thinking", text,
+		    len, out);
+}
+
+/* Completes a commentary part shown as thinking from its full text. */
+static void
+finish_commentary_part(struct messages_stream *s, long long oi, long long ci,
+    const struct json *part, struct buf *out)
+{
+	const struct json *full;
+	struct part *p;
+
+	full = json_get(part, "text");
+	p = find_part(s, oi, ci, true);
+	if (p->closed)
+		return;
+	open_commentary(s, p, out);
+	if (json_is(full, JSON_STRING) && full->len > p->text.len &&
+	    memcmp(full->str, buf_str(&p->text), p->text.len) == 0)
+		commentary_text(s, p, full->str + p->text.len,
+		    full->len - p->text.len, out);
+	close_open(s, out);
+}
+
+/*
+ * A held message item ended: its phase is final now. Its parts were
+ * collected without being sent, so they go out whole, as thinking or
+ * as text.
+ */
+static void
+release_item(struct messages_stream *s, const struct json *item, long long oi,
+    struct buf *out)
+{
+	const struct json *content;
+	bool commentary;
+	struct part *p;
+	size_t i;
+
+	commentary = json_is_str(json_get(item, "phase"), "commentary");
+	set_item_mode(s, oi, commentary ? MODE_COMMENTARY : MODE_TEXT);
+	content = json_get(item, "content");
+	for (i = 0; i < json_len(content); i++) {
+		const struct json *part = content->kids[i];
+
+		p = find_part(s, oi, (long long)i, true);
+		if (p->closed)
+			continue;
+		buf_reset(&p->text);
+		if (commentary &&
+		    json_is_str(json_get(part, "type"), "output_text"))
+			finish_commentary_part(s, oi, (long long)i, part, out);
+		else
+			finish_part(s, oi, (long long)i, part, out);
+	}
+}
+
+/* At the end of the stream, held text that never got its item goes out. */
+static void
+release_held_parts(struct messages_stream *s, struct buf *out)
+{
+	struct buf text = BUF_INIT;
+	struct part *p;
+	size_t i;
+
+	for (i = 0; i < s->nparts; i++) {
+		p = s->parts[i];
+		if (p->closed || item_mode(s, p->output_index) != MODE_HOLD)
+			continue;
+		buf_reset(&text);
+		buf_add(&text, buf_str(&p->text), p->text.len);
+		buf_reset(&p->text);
+		if (s->stop_hit == NULL) {
+			open_text(s, p, out);
+			buf_add(&p->text, buf_str(&text), text.len);
+			emit_text(s, buf_str(&text), text.len, out);
+			if (s->open == OPEN_TEXT && s->open_part == p)
+				close_open(s, out);
+		}
+		p->closed = true;
+	}
+	buf_free(&text);
 }
 
 static long long
@@ -792,6 +966,9 @@ handle_content(struct messages_stream *s, const char *type,
 		return;
 	}
 	if (strcmp(type, "response.output_item.added") == 0) {
+		if (str_eq(itype, "message"))
+			set_item_mode(s, oi,
+			    mode_for(s, json_get_str(item, "phase")));
 		if (str_eq(itype, "reasoning") && s->stop_hit == NULL)
 			open_thinking(s, item, oi, out);
 		else if (!str_eq(itype, "message") &&
@@ -803,24 +980,48 @@ handle_content(struct messages_stream *s, const char *type,
 		if (str_eq(itype, "reasoning")) {
 			if (s->stop_hit == NULL)
 				finish_reasoning(s, item, oi, out);
+		} else if (str_eq(itype, "message") &&
+		    item_mode(s, oi) == MODE_HOLD) {
+			release_item(s, item, oi, out);
 		} else if (str_eq(itype, "message")) {
 			const struct json *content = json_get(item, "content");
+			bool commentary = item_mode(s, oi) == MODE_COMMENTARY;
 
-			for (i = 0; i < json_len(content); i++)
-				finish_part(s, oi, (long long)i,
-				    content->kids[i], out);
+			for (i = 0; i < json_len(content); i++) {
+				const struct json *pt = content->kids[i];
+
+				if (commentary &&
+				    json_is_str(json_get(pt, "type"),
+					"output_text"))
+					finish_commentary_part(s, oi,
+					    (long long)i, pt, out);
+				else
+					finish_part(s, oi, (long long)i, pt,
+					    out);
+			}
 		}
 	} else if (strcmp(type, "response.content_part.added") == 0) {
 		part = json_get(ev, "part");
 		if (json_is_str(json_get(part, "type"), "reasoning_text")) {
 			if (ci > 0 && s->reasoning_has_text)
 				thinking_text(s, "\n\n", 2, out);
+		} else if (item_mode(s, oi) == MODE_HOLD) {
+			find_part(s, oi, ci, true);
+		} else if (item_mode(s, oi) == MODE_COMMENTARY &&
+		    json_is_str(json_get(part, "type"), "output_text")) {
+			open_commentary(s, find_part(s, oi, ci, true), out);
 		} else if (s->stop_hit == NULL) {
 			open_text(s, find_part(s, oi, ci, true), out);
 		}
 	} else if (strcmp(type, "response.content_part.done") == 0) {
 		part = json_get(ev, "part");
-		if (!json_is_str(json_get(part, "type"), "reasoning_text"))
+		if (json_is_str(json_get(part, "type"), "reasoning_text") ||
+		    item_mode(s, oi) == MODE_HOLD)
+			return; /* a held part goes out when its item ends */
+		if (item_mode(s, oi) == MODE_COMMENTARY &&
+		    json_is_str(json_get(part, "type"), "output_text"))
+			finish_commentary_part(s, oi, ci, part, out);
+		else
 			finish_part(s, oi, ci, part, out);
 	} else if (strcmp(type, "response.output_text.delta") == 0 ||
 	    strcmp(type, "response.refusal.delta") == 0) {
@@ -832,6 +1033,16 @@ handle_content(struct messages_stream *s, const char *type,
 		p = find_part(s, oi, ci, true);
 		if (p->closed)
 			return;
+		if (item_mode(s, oi) == MODE_HOLD) {
+			buf_adds(&p->text, v);
+			return;
+		}
+		if (item_mode(s, oi) == MODE_COMMENTARY &&
+		    strcmp(type, "response.output_text.delta") == 0) {
+			open_commentary(s, p, out);
+			commentary_text(s, p, v, strlen(v), out);
+			return;
+		}
 		open_text(s, p, out);
 		buf_adds(&p->text, v);
 		emit_text(s, v, strlen(v), out);
@@ -895,6 +1106,7 @@ handle_terminal(struct messages_stream *s, const struct json *resp,
 	if (!json_is_none(json_get(resp, "usage")))
 		s->backend_usage = json_dup(json_get(resp, "usage"));
 	flush_all_calls(s, out);
+	release_held_parts(s, out);
 	close_open(s, out);
 	status = json_get_str(resp, "status");
 	reason = json_get_str(json_get(resp, "incomplete_details"), "reason");
