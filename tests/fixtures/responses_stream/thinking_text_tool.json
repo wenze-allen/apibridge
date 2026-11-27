@@ -20,7 +20,9 @@
               "type": "string"
             }
           },
-          "required": ["city"]
+          "required": [
+            "city"
+          ]
         },
         "strict": false
       }
@@ -155,6 +157,7 @@
       "type": "message_stop"
     }
   ],
+  "roundtrip": true,
   "expect": [
     {
       "event": "response.created",
@@ -202,7 +205,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["city"]
+                "required": [
+                  "city"
+                ]
               },
               "strict": false
             }
@@ -263,7 +268,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["city"]
+                "required": [
+                  "city"
+                ]
               },
               "strict": false
             }
@@ -620,7 +627,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["city"]
+                "required": [
+                  "city"
+                ]
               },
               "strict": false
             }

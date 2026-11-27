@@ -351,6 +351,53 @@ push_message_block(struct responses_stream *s, struct json *block)
 	json_push(json_get(s->message, "content"), block);
 }
 
+/*
+ * Anthropic blocks with no Responses counterpart (server tool calls and
+ * their results, MCP blocks, citations) travel to the client inside a
+ * reasoning item's encrypted_content. A client that resends its history
+ * sends them back, and the request side restores them in place, so the
+ * prefix sent to Anthropic matches what the model produced. part >= 0
+ * names the text part, in the preceding message item, that citations
+ * belong to.
+ */
+static void
+emit_carrier(struct responses_stream *s, const char *key, struct json *value,
+    long long part, struct buf *out)
+{
+	struct json *obj, *item;
+	long long oi;
+	char *enc, *id;
+
+	obj = json_new_object();
+	json_set(obj, key, value);
+	if (part >= 0)
+		json_set_int(obj, "part", part);
+	enc = carrier_encode(obj);
+	json_free(obj);
+	id = id_new("rs_");
+	item = json_new_object();
+	json_set_str(item, "id", id);
+	json_set_str(item, "type", "reasoning");
+	json_set(item, "summary", json_new_array());
+	oi = push_item(s, item);
+	emit_item_event(s, "response.output_item.added", oi, out);
+	json_set_str(item, "encrypted_content", enc);
+	emit_item_event(s, "response.output_item.done", oi, out);
+	free(enc);
+	free(id);
+}
+
+static void
+carry_block(struct responses_stream *s, const struct json *block,
+    struct buf *out)
+{
+	struct json *blocks;
+
+	blocks = json_new_array();
+	json_push(blocks, json_dup(block));
+	emit_carrier(s, "blocks", blocks, -1, out);
+}
+
 static void
 open_summary(struct responses_stream *s, struct block *b, struct buf *out)
 {
@@ -551,8 +598,9 @@ start_server_tool(struct responses_stream *s, struct block *b,
 	check_allowed(s, json_get_str(cb, "name"));
 	if (!json_is_str(json_get(cb, "name"), "web_search")) {
 		b->kind = BLOCK_IGNORED;
-		degrade_drop(s->d, "server_tool_use",
-		    "only Anthropic web search maps to a Responses item");
+		degrade_approx(s->d, "server_tool_use",
+		    "only web search has a Responses item; the block travels "
+		    "in a carrier reasoning item");
 		return;
 	}
 	b->item_id = id_new("ws_");
@@ -588,8 +636,10 @@ start_search_result(struct responses_stream *s, const struct json *cb,
 		if (str_eq(s->searches[i].tool_use_id, id))
 			oi = s->searches[i].output_index;
 	}
-	if (oi < 0)
+	if (oi < 0) {
+		carry_block(s, cb, out);
 		return;
+	}
 	item = item_at(s, oi);
 	item_id = json_get_str(item, "id");
 	action = json_get(item, "action");
@@ -611,6 +661,7 @@ start_search_result(struct responses_stream *s, const struct json *cb,
 	ev = item_ref_event("response.web_search_call.completed", item_id, oi);
 	emit(s, ev, out);
 	emit_item_event(s, "response.output_item.done", oi, out);
+	carry_block(s, cb, out);
 }
 
 static void
@@ -647,8 +698,9 @@ handle_block_start(struct responses_stream *s, const struct json *ev,
 	} else {
 		b = new_block(s, index, BLOCK_IGNORED);
 		b->raw = json_dup(cb);
-		degrade_drop(s->d, type != NULL ? type : "content_block",
-		    "no Responses item for this block");
+		degrade_approx(s->d, type != NULL ? type : "content_block",
+		    "no Responses item; the block travels in a carrier "
+		    "reasoning item");
 	}
 }
 
@@ -768,8 +820,9 @@ stop_text(struct responses_stream *s, struct block *b, struct buf *out)
 		if (!json_is_str(json_get(c, "type"),
 			"web_search_result_location") ||
 		    url == NULL) {
-			degrade_drop(s->d, "citations",
-			    "only web search citations map to url_citation");
+			degrade_approx(s->d, "citations",
+			    "only web search citations map to url_citation; all "
+			    "of them travel in a carrier reasoning item");
 			continue;
 		}
 		/* A citation covers its whole text block. */
@@ -800,8 +853,11 @@ stop_text(struct responses_stream *s, struct block *b, struct buf *out)
 	mb = json_new_object();
 	json_set_str(mb, "type", "text");
 	json_set(mb, "text", json_new_strn(buf_str(&b->text), b->text.len));
-	if (json_len(b->citations) > 0)
+	if (json_len(b->citations) > 0) {
 		json_set(mb, "citations", json_dup(b->citations));
+		emit_carrier(s, "citations", json_dup(b->citations),
+		    b->content_index, out);
+	}
 	push_message_block(s, mb);
 }
 
@@ -831,8 +887,8 @@ copy_member(struct json *dst, const char *dkey, const struct json *src,
 		json_set(dst, dkey, json_dup(v));
 }
 
-/* Builds the native call item for a synthesized tool. */
-static void
+/* Builds the native call item; returns false for an invalid call. */
+static bool
 fill_synthesized(struct responses_stream *s, struct block *b, struct json *item,
     const struct json *input, const char *call_id)
 {
@@ -901,13 +957,19 @@ fill_synthesized(struct responses_stream *s, struct block *b, struct json *item,
 			!str_eq(op, "delete_file")) ||
 		    json_get_str(input, "path") == NULL ||
 		    (!str_eq(op, "delete_file") &&
-			json_get_str(input, "diff") == NULL))
+			json_get_str(input, "diff") == NULL)) {
 			log_warn("apply_patch call %s has an invalid operation",
 			    call_id);
+			degrade_approx(s->d, "apply_patch",
+			    "the call's operation is invalid; it is marked "
+			    "incomplete");
+			return false;
+		}
 		break;
 	case TOOL_FUNCTION:
 		break;
 	}
+	return true;
 }
 
 static void
@@ -915,6 +977,7 @@ stop_tool(struct responses_stream *s, struct block *b, struct buf *out)
 {
 	struct json *item, *input, *mb, *e;
 	const char *id, *name;
+	bool valid;
 
 	id = json_get_str(b->raw, "id");
 	name = json_get_str(b->raw, "name");
@@ -935,11 +998,13 @@ stop_tool(struct responses_stream *s, struct block *b, struct buf *out)
 		emit_item_event(s, "response.output_item.done", b->output_index,
 		    out);
 	} else {
-		fill_synthesized(s, b, item, input, id);
+		valid = fill_synthesized(s, b, item, input, id);
 		json_set_str(item, "status", "in_progress");
 		emit_item_event(s, "response.output_item.added",
 		    b->output_index, out);
-		json_set_str(item, "status", "completed");
+		/* The client treats an incomplete call as failed. */
+		json_set_str(item, "status",
+		    valid ? "completed" : "incomplete");
 		emit_item_event(s, "response.output_item.done", b->output_index,
 		    out);
 	}
@@ -961,8 +1026,10 @@ stop_server_tool(struct responses_stream *s, struct block *b, struct buf *out)
 	mb = json_dup(b->raw);
 	json_set(mb, "input", input);
 	push_message_block(s, mb);
-	if (b->kind == BLOCK_IGNORED)
+	if (b->kind == BLOCK_IGNORED) {
+		carry_block(s, mb, out);
 		return;
+	}
 	item = item_at(s, b->output_index);
 	query = json_get_str(input, "query");
 	json_set_str(json_get(item, "action"), "query",
@@ -976,6 +1043,7 @@ stop_server_tool(struct responses_stream *s, struct block *b, struct buf *out)
 	    item_ref_event("response.web_search_call.searching", b->item_id,
 		b->output_index),
 	    out);
+	carry_block(s, mb, out);
 }
 
 static void
@@ -1008,6 +1076,7 @@ handle_block_stop(struct responses_stream *s, const struct json *ev,
 			mb = b->raw;
 			b->raw = NULL;
 			push_message_block(s, mb);
+			carry_block(s, mb, out);
 		}
 		break;
 	case BLOCK_REDACTED:

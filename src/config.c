@@ -53,7 +53,8 @@ caps_defaults(struct model_caps *caps)
 	caps->supports_reasoning = true;
 	caps->can_disable_thinking = true;
 	caps->supports_thinking_display = true;
-	caps->supports_forced_tool = true;
+	/* The newest Claude models reject forced tool use. */
+	caps->supports_forced_tool = false;
 	caps->supports_auto_cache = true;
 	caps->supports_web_search = true;
 }
@@ -160,6 +161,8 @@ caps_from_json(struct model_caps *caps, const struct json *j, char *err,
 	}
 	if (read_int(j, "default_max_tokens", &caps->default_max_tokens, err,
 		errlen) == -1 ||
+	    read_int(j, "context_window", &caps->context_window, err, errlen) ==
+		-1 ||
 	    read_int(j, "auto_compact_threshold", &caps->auto_compact_threshold,
 		err, errlen) == -1)
 		return -1;
@@ -425,7 +428,7 @@ parse_backend(struct backend *b, const char *name, const struct json *j,
 			    name);
 	}
 	s = json_get_str(j, "anthropic_version");
-	b->anthropic_version = xstrdup(s != NULL ? s : "2023-06-01");
+	b->anthropic_version = xstrdup(s != NULL ? s : "2026-10-21");
 	if ((s = json_get_str(j, "anthropic_beta")) != NULL)
 		b->anthropic_beta = xstrdup(s);
 	if ((headers = json_get(j, "headers")) != NULL) {

@@ -3,6 +3,7 @@
 
 #include "check.h"
 #include "config.h"
+#include "tokens.h"
 #include "usage.h"
 
 static struct json *
@@ -145,11 +146,36 @@ test_usage(void)
 	json_free(u);
 }
 
+static void
+test_token_calibration(void)
+{
+	long long n;
+	int i;
+
+	tokens_reset();
+	CHECK(tokens_calibrated("m", 1000) == 1000);
+	/* The backend reports 1.5 times the estimate. */
+	for (i = 0; i < 20; i++)
+		tokens_observe("m", 1000, 1500);
+	n = tokens_calibrated("m", 2000);
+	CHECK(n >= 2950 && n <= 3050);
+	/* Another model is not affected; tiny requests are ignored. */
+	CHECK(tokens_calibrated("other", 2000) == 2000);
+	tokens_observe("other", 10, 1000);
+	CHECK(tokens_calibrated("other", 2000) == 2000);
+	/* One wild report is clamped and averaged in, not adopted. */
+	tokens_observe("m", 1000, 1000000);
+	n = tokens_calibrated("m", 1000);
+	CHECK(n > 1500 && n < 2500);
+	tokens_reset();
+}
+
 int
 main(void)
 {
 	test_nearest_effort();
 	test_config();
 	test_usage();
+	test_token_calibration();
 	return check_finish("config_test");
 }

@@ -1,5 +1,8 @@
 {
   "description": "allowed_tools keeps the full tool list (filtering would change the prefix).",
+  "caps": {
+    "supports_forced_tool": true
+  },
   "request": {
     "model": "gpt-5.6",
     "tools": [

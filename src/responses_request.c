@@ -17,6 +17,7 @@
 #include "codec.h"
 #include "log.h"
 #include "responses.h"
+#include "tokens.h"
 #include "util.h"
 
 #define MAX_BREAKPOINTS	    4
@@ -50,7 +51,10 @@ struct rconv {
 	size_t ngroups;
 	size_t capgroups;
 	struct json *system; /* text blocks for the top-level system */
-	bool leading;	     /* no user or assistant item seen yet */
+	/* Text blocks of the last assistant message item, by part. */
+	struct json **last_texts;
+	size_t nlast_texts;
+	bool leading; /* no user or assistant item seen yet */
 };
 
 static const char *const known_fields[] = { "model", "input", "instructions",
@@ -422,6 +426,19 @@ convert_system_message(struct rconv *rc, const struct json *content)
 	buf_free(&text);
 }
 
+/* Adds a text block and remembers it, so citations can find it. */
+static void
+add_assistant_text(struct rconv *rc, const char *text, size_t len)
+{
+	struct json *b;
+
+	b = text_block(text, len);
+	add_block(rc, ROLE_ASSISTANT, b);
+	rc->last_texts = (struct json **)xrealloc((void *)rc->last_texts,
+	    (rc->nlast_texts + 1) * sizeof(*rc->last_texts));
+	rc->last_texts[rc->nlast_texts++] = b;
+}
+
 static bool
 convert_message(struct rconv *rc, const struct json *item)
 {
@@ -438,11 +455,14 @@ convert_message(struct rconv *rc, const struct json *item)
 		return true;
 	}
 	if (str_eq(role, "assistant")) {
+		rc->nlast_texts = 0;
 		if (json_is(content, JSON_STRING)) {
-			add_block(rc, ROLE_ASSISTANT,
-			    text_block(content->str, content->len));
+			add_assistant_text(rc, content->str, content->len);
 			return true;
 		}
+		rc->last_texts = (struct json **)
+		    xrealloc((void *)rc->last_texts,
+			(json_len(content) + 1) * sizeof(*rc->last_texts));
 		for (i = 0; i < json_len(content); i++) {
 			const struct json *p = content->kids[i];
 			const char *type = json_get_str(p, "type");
@@ -452,12 +472,12 @@ convert_message(struct rconv *rc, const struct json *item)
 			    json_is(t = json_get(p, "refusal"), JSON_STRING)) {
 				degrade_approx(rc->d, "refusal",
 				    "an assistant refusal became plain text");
-				add_block(rc, ROLE_ASSISTANT,
-				    text_block(t->str, t->len));
+				add_assistant_text(rc, t->str, t->len);
 			} else if (json_is(t = json_get(p, "text"),
 				       JSON_STRING)) {
-				add_block(rc, ROLE_ASSISTANT,
-				    text_block(t->str, t->len));
+				add_assistant_text(rc, t->str, t->len);
+			} else {
+				rc->last_texts[rc->nlast_texts++] = NULL;
 			}
 		}
 		return true;
@@ -489,6 +509,38 @@ convert_message(struct rconv *rc, const struct json *item)
 	return true;
 }
 
+/*
+ * Restores what the stream adapter carried in a reasoning item: blocks
+ * with no Responses counterpart, in place, or the citations of a text
+ * part of the preceding assistant message. Returns false for a
+ * carrier of thinking.
+ */
+static bool
+restore_carried(struct rconv *rc, const struct json *obj)
+{
+	const struct json *blocks, *cites;
+	long long part;
+	size_t i;
+
+	if (json_is(blocks = json_get(obj, "blocks"), JSON_ARRAY)) {
+		for (i = 0; i < blocks->nkids; i++) {
+			if (json_get_str(blocks->kids[i], "type") != NULL)
+				add_block(rc, ROLE_ASSISTANT,
+				    json_dup(blocks->kids[i]));
+		}
+		return true;
+	}
+	if (!json_is(cites = json_get(obj, "citations"), JSON_ARRAY))
+		return false;
+	if (json_get_int(obj, "part", &part) && part >= 0 &&
+	    (size_t)part < rc->nlast_texts && rc->last_texts[part] != NULL)
+		json_set(rc->last_texts[part], "citations", json_dup(cites));
+	else
+		degrade_drop(rc->d, "citations",
+		    "carried citations match no text part");
+	return true;
+}
+
 static void
 convert_reasoning(struct rconv *rc, const struct json *item)
 {
@@ -504,6 +556,10 @@ convert_reasoning(struct rconv *rc, const struct json *item)
 		b = json_new_object();
 		json_set_str(b, "type", DROPPED_THINKING);
 		add_block(rc, ROLE_ASSISTANT, b);
+		return;
+	}
+	if (restore_carried(rc, obj)) {
+		json_free(obj);
 		return;
 	}
 	sig = json_get_str(obj, "signature");
@@ -2108,6 +2164,60 @@ build_echo(const struct json *req)
 	return echo;
 }
 
+static long long
+request_estimate(const struct json *out)
+{
+	return tokens_estimate(json_get(out, "system")) +
+	    tokens_estimate(json_get(out, "tools")) +
+	    tokens_estimate(json_get(out, "messages"));
+}
+
+/*
+ * truncation: auto without compaction drops the oldest turns until the
+ * estimated input and max_tokens fit the context window. A turn is cut
+ * whole, so no tool_result loses its tool_use, and the last user turn
+ * always stays.
+ */
+static void
+drop_oldest_turns(struct rconv *rc, struct json *out)
+{
+	struct json *messages;
+	long long budget, max_tokens;
+	size_t dropped, last_user, i;
+
+	messages = json_get(out, "messages");
+	max_tokens = 0;
+	json_get_int(out, "max_tokens", &max_tokens);
+	budget = rc->caps->context_window - max_tokens;
+	last_user = 0;
+	for (i = 0; i < json_len(messages); i++) {
+		if (json_is_str(json_get(messages->kids[i], "role"), "user"))
+			last_user = i;
+	}
+	dropped = 0;
+	while (budget > 0 && request_estimate(out) > budget && last_user > 0) {
+		/* Cut up to the next user turn that starts a fresh exchange. */
+		do {
+			json_free(json_take_at(messages, 0));
+			dropped++;
+			last_user--;
+		} while (last_user > 0 &&
+		    (!json_is_str(json_get(messages->kids[0], "role"),
+			 "user") ||
+			json_is_str(json_get(json_at(json_get(messages->kids[0],
+							 "content"),
+						 0),
+					"type"),
+			    "tool_result")));
+	}
+	if (dropped > 0) {
+		log_info("truncation: dropped the oldest %zu messages",
+		    dropped);
+		degrade_approx(rc->d, "truncation",
+		    "dropped the oldest turns to fit the context window");
+	}
+}
+
 static void
 convert_misc(struct rconv *rc, const struct json *req, struct json *out,
     bool have_search)
@@ -2180,10 +2290,12 @@ convert_misc(struct rconv *rc, const struct json *req, struct json *out,
 	if (json_is_str(json_get(req, "truncation"), "auto") && n == 0) {
 		if (rc->caps->auto_compact_threshold > 0)
 			n = rc->caps->auto_compact_threshold;
+		else if (rc->caps->context_window > 0)
+			drop_oldest_turns(rc, out);
 		else
 			degrade_drop(rc->d, "truncation",
-			    "no compaction threshold is configured for the "
-			    "backend model");
+			    "the capability table gives neither a compaction "
+			    "threshold nor a context window");
 	}
 	if (n > 0) {
 		/* Anthropic's trigger must be at least 50,000 tokens. */
@@ -2248,6 +2360,7 @@ responses_convert_request(const struct json *req, const char *backend_model,
 	for (i = 0; i < rc.ngroups; i++)
 		json_free(rc.groups[i].content);
 	free(rc.groups);
+	free((void *)rc.last_texts);
 	if (messages == NULL) {
 		json_free(tools);
 		json_free(servers);

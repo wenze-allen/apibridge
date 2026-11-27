@@ -43,6 +43,7 @@ struct model_caps {
 	long long thinking_budget[EFFORT_COUNT];
 	long long default_max_tokens;
 	long long auto_compact_threshold;
+	long long context_window; /* tokens; 0 when unknown */
 	enum thinking_mode thinking_mode;
 	bool efforts[EFFORT_COUNT];
 	/* Responses backends. */

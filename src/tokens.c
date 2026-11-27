@@ -1,8 +1,25 @@
+#include <pthread.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "tokens.h"
+#include "util.h"
 
-#define IMAGE_TOKENS 1600
+#define IMAGE_TOKENS	   1600
+#define CALIBRATION_MODELS 64
+#define MIN_OBSERVED	   50  /* smaller counts are mostly overhead */
+#define WEIGHT		   0.3 /* weight of a new observation */
+#define MIN_RATIO	   0.25
+#define MAX_RATIO	   4.0
+
+struct calibration {
+	char *model;
+	double ratio;
+};
+
+static pthread_mutex_t calibration_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct calibration calibrations[CALIBRATION_MODELS];
+static size_t ncalibrations;
 
 struct tally {
 	long long ascii;
@@ -68,4 +85,66 @@ tokens_estimate(const struct json *j)
 		return 0;
 	walk(j, &t);
 	return (t.ascii + 3) / 4 + t.other + t.fixed;
+}
+
+static struct calibration *
+find_calibration(const char *model)
+{
+	size_t i;
+
+	for (i = 0; i < ncalibrations; i++) {
+		if (strcmp(calibrations[i].model, model) == 0)
+			return &calibrations[i];
+	}
+	return NULL;
+}
+
+void
+tokens_observe(const char *model, long long estimate, long long actual)
+{
+	struct calibration *c;
+	double r;
+
+	if (model == NULL || estimate < MIN_OBSERVED || actual <= 0)
+		return;
+	r = (double)actual / (double)estimate;
+	if (r < MIN_RATIO)
+		r = MIN_RATIO;
+	if (r > MAX_RATIO)
+		r = MAX_RATIO;
+	pthread_mutex_lock(&calibration_lock);
+	if ((c = find_calibration(model)) != NULL) {
+		c->ratio = (1 - WEIGHT) * c->ratio + WEIGHT * r;
+	} else if (ncalibrations < CALIBRATION_MODELS) {
+		c = &calibrations[ncalibrations++];
+		c->model = xstrdup(model);
+		c->ratio = r;
+	}
+	pthread_mutex_unlock(&calibration_lock);
+}
+
+long long
+tokens_calibrated(const char *model, long long estimate)
+{
+	struct calibration *c;
+	double r;
+
+	r = 1;
+	pthread_mutex_lock(&calibration_lock);
+	if (model != NULL && (c = find_calibration(model)) != NULL)
+		r = c->ratio;
+	pthread_mutex_unlock(&calibration_lock);
+	return (long long)((double)estimate * r + 0.5);
+}
+
+void
+tokens_reset(void)
+{
+	size_t i;
+
+	pthread_mutex_lock(&calibration_lock);
+	for (i = 0; i < ncalibrations; i++)
+		free(calibrations[i].model);
+	ncalibrations = 0;
+	pthread_mutex_unlock(&calibration_lock);
 }

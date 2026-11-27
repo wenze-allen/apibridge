@@ -62,6 +62,7 @@ struct messages_stream {
 	size_t ndeferred;
 	size_t capdeferred;
 	struct buf hold; /* text held back by the stop-sequence scanner */
+	struct json *backend_usage;
 	char *message_id;
 	char *reasoning_id;
 	char *reasoning_enc; /* fallback from output_item.added */
@@ -127,6 +128,7 @@ messages_stream_free(struct messages_stream *s)
 		json_free(s->deferred[i]);
 	free((void *)s->deferred);
 	buf_free(&s->hold);
+	json_free(s->backend_usage);
 	free(s->message_id);
 	free(s->reasoning_id);
 	free(s->reasoning_enc);
@@ -138,6 +140,12 @@ bool
 messages_stream_done(const struct messages_stream *s)
 {
 	return s->terminated;
+}
+
+const struct json *
+messages_stream_backend_usage(const struct messages_stream *s)
+{
+	return s->backend_usage;
 }
 
 void
@@ -884,6 +892,8 @@ handle_terminal(struct messages_stream *s, const struct json *resp,
 	struct json *ev, *delta, *usage;
 
 	ensure_started(s, resp, out);
+	if (!json_is_none(json_get(resp, "usage")))
+		s->backend_usage = json_dup(json_get(resp, "usage"));
 	flush_all_calls(s, out);
 	close_open(s, out);
 	status = json_get_str(resp, "status");

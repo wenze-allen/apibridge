@@ -124,6 +124,69 @@ feed_all(struct responses_stream *s, const struct json *events, struct buf *out)
 		responses_stream_feed(s, events->kids[i], out);
 }
 
+static struct json *
+user_item(const char *text)
+{
+	struct json *m;
+
+	m = json_new_object();
+	json_set_str(m, "type", "message");
+	json_set_str(m, "role", "user");
+	json_set_str(m, "content", text);
+	return m;
+}
+
+/*
+ * A stateless client resends the output items it received. Converting
+ * them back must give exactly the assistant blocks the backend
+ * produced, or the prefix check of models that keep earlier thinking
+ * would fail.
+ */
+static void
+check_roundtrip(const char *path, const struct json *fx,
+    const struct model_caps *caps, const struct json *response,
+    const struct json *message)
+{
+	struct responses_ctx ctx;
+	struct responses_opts o;
+	struct degrade d;
+	struct json *req, *input, *out, *got;
+	const struct json *msgs, *output;
+	struct buf what = BUF_INIT;
+	size_t i, j;
+
+	req = json_dup(json_get(fx, "request"));
+	json_del(req, "stream");
+	input = json_set(req, "input", json_new_array());
+	json_push(input, user_item("x"));
+	output = json_get(response, "output");
+	for (i = 0; i < json_len(output); i++)
+		json_push(input, json_dup(output->kids[i]));
+	json_push(input, user_item("next"));
+	memset(&ctx, 0, sizeof(ctx));
+	memset(&o, 0, sizeof(o));
+	degrade_init(&d, false);
+	out = responses_convert_request(req, DEFAULT_MODEL, caps, &o, &ctx, &d);
+	got = json_new_array();
+	msgs = json_get(out, "messages");
+	for (i = 0; i < json_len(msgs); i++) {
+		const struct json *c = json_get(msgs->kids[i], "content");
+
+		if (!json_is_str(json_get(msgs->kids[i], "role"), "assistant"))
+			continue;
+		for (j = 0; j < json_len(c); j++)
+			json_push(got, json_dup(c->kids[j]));
+	}
+	buf_addf(&what, "%s [roundtrip]", path);
+	check_json(buf_str(&what), got, json_get(message, "content"));
+	buf_free(&what);
+	json_free(got);
+	json_free(out);
+	json_free(req);
+	responses_ctx_free(&ctx);
+	degrade_free(&d);
+}
+
 static void
 run_stream(const char *path, struct json *fx, bool *dirty)
 {
@@ -159,6 +222,9 @@ run_stream(const char *path, struct json *fx, bool *dirty)
 	    dirty);
 	check_expect(path, fx, "expect_message",
 	    json_dup(responses_stream_message(s)), dirty);
+	if (json_get_bool(fx, "roundtrip", false))
+		check_roundtrip(path, fx, &caps, responses_stream_response(s),
+		    responses_stream_message(s));
 	check_expect(path, fx, "expect_notes", notes(&d), dirty);
 	responses_stream_free(s);
 	buf_free(&out);

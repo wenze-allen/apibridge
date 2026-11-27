@@ -160,6 +160,17 @@ redacted_thinking carries `{"data"}`. The carrier works with
 `store: false` as well, so stateless clients that resend history still
 round-trip.
 
+Blocks with no Responses counterpart travel the same way. Server tool
+calls and their results (web search, web fetch, code execution), MCP
+blocks, and unknown blocks each get a reasoning item with an empty
+summary right after them, carrying `{"blocks": [...]}`; a text block's
+citations get one carrying `{"citations": [...], "part": k}`. Web
+search still appears as a `web_search_call` item and its citations as
+`url_citation` annotations, for the client to show; the carriers are
+what come back. A client resending its history therefore gives back
+exactly the blocks the model produced, and a test converts every
+recorded stream's output back to check that it does.
+
 Preserved thinking: models that keep earlier thinking check that the
 prefix before each thinking block is unchanged. The conversion is
 deterministic for that reason, and kept thinking stays contiguous:
@@ -206,11 +217,6 @@ backend drops blocks that fail the check instead of returning 400.
 - **Several outputs for one call_id.** The design leaves this open.
   The first output pairs with the call; the others become plain user
   text.
-- **Stateless resend in direction 2.** Rebuilding Anthropic blocks
-  from resent Responses items cannot restore Anthropic web search
-  blocks or citations, so that part of the prefix differs from what
-  the model produced. A conversation continued with
-  `previous_response_id` reuses the stored blocks and is unaffected.
 - **Message item done events.** The design holds a message item's
   `output_item.done` until the next non-text block; the adapter holds
   it until a tool call or `message_delta`, so the phase is right when
@@ -225,30 +231,35 @@ backend drops blocks that fail the check instead of returning 400.
   the trigger (default 100,000 tokens), replaces the results of all
   but the last `keep` tool uses (default 3) with a placeholder. These
   are approximations of Anthropic's server-side behavior.
-- **`truncation: auto`** becomes compaction only when the capability
-  table gives an `auto_compact_threshold`; otherwise it is dropped. The
-  design's alternative, dropping the oldest turns locally, is not
-  implemented.
+- **`truncation: auto`** becomes compaction when the capability table
+  gives an `auto_compact_threshold`. Otherwise, with a `context_window`,
+  the oldest turns are dropped until the estimated input and
+  `max_tokens` fit; a turn goes whole, so no tool_result loses its
+  tool_use, and the last user turn stays. With neither, it is dropped.
 - **`pause_turn` limit.** When the continuation limit is reached, the
   response ends as `incomplete` with reason `max_output_tokens`, the
   nearest value OpenAI clients know.
 - **`apply_patch`** calls are validated at the end (operation type,
-  path, diff), but an invalid one is only logged.
+  path, diff). An invalid one is sent with `status: incomplete`, so
+  the client treats it as failed rather than applying it.
 - **Per-turn controls.** Claude Code's `per-turn-control` beta puts an
   `output_config` on mid-conversation system messages; it is recorded
   as a DROP (`messages.output_config`). Namespace descriptions are
   dropped the same way; each member keeps its own description.
-- **Anthropic MCP tool records** (`mcp_tool_use`, `mcp_tool_result`)
-  are kept in the stored Anthropic message but produce no Responses
-  item.
 - **`item_reference`** resolves only against entries held in memory.
 - **`count_tokens`** uses the backend's `/responses/input_tokens`
-  endpoint when the capability table enables it; otherwise it
-  estimates (see `tokens.c`) instead of running a tokenizer.
-- **Defaults.** The capability defaults assume a backend that accepts
-  forced tool use, and Messages backends get
-  `anthropic-version: 2023-06-01`. Models that reject forced tool use,
-  such as Opus 5.5 and Sonnet 5.5, need `supports_forced_tool: false`
-  in the configuration; the version is set per backend.
+  endpoint when the capability table enables it. Otherwise it
+  estimates, and calibrates the estimate per backend model against
+  the input counts the backend reports for real requests, instead of
+  running a tokenizer: no tokenizer matches every backend, and their
+  vocabularies are megabytes of data.
+- **Defaults.** Forced tool use is assumed unsupported
+  (`supports_forced_tool: false`), because the newest Claude models
+  reject it; a forced choice becomes `auto` and is recorded. Messages
+  backends get `anthropic-version: 2026-10-21`, the version the design
+  is written against. Both are configurable.
 - **Not implemented:** the CLIProxyAPI option that turns commentary
-  into thinking, which the design calls optional.
+  into thinking, which the design calls optional. A message item's
+  phase may arrive only with its last event, so the option would hold
+  back every message's text until it ends, delaying all streamed
+  text; Claude Code shows commentary as text without it.

@@ -32,7 +32,7 @@ checks a file and exits. Relative paths in the file, such as
           "backend": "anthropic", "target_model": "claude-opus-5-5" }
       ],
       "models": {
-        "claude-opus-5-5": { "supports_forced_tool": false }
+        "gpt-5.6": { "supports_reasoning_context": true }
       }
     }
 
@@ -78,7 +78,7 @@ directions through the bridge itself.
 | `api_key` | The key itself |
 | `api_key_env` | An environment variable holding the key |
 | `api_key_file` | A file holding the key |
-| `anthropic_version` | `anthropic-version` header for Messages backends; default `2023-06-01` |
+| `anthropic_version` | `anthropic-version` header for Messages backends; default `2026-10-21` |
 | `anthropic_beta` | `anthropic-beta` header for Messages backends |
 | `headers` | Extra request headers, as an object |
 | `timeout_seconds` | Limit for a non-streaming call, and the stall limit for a stream; default 600 |
@@ -123,7 +123,7 @@ Fields used when the model is behind a Responses backend (direction
 | `supports_cache_breakpoint` | `false` | Accepts `prompt_cache_breakpoint` on content parts |
 | `supports_phase` | `true` | Accepts `phase` on replayed assistant messages |
 | `supports_reasoning_context` | `false` | Accepts `reasoning.context: all_turns` |
-| `supports_input_tokens` | `false` | Has `/responses/input_tokens`, used by `count_tokens` |
+| `supports_input_tokens` | `false` | Has `/responses/input_tokens`, used by `count_tokens`; otherwise `count_tokens` estimates, calibrated against the counts the backend reports |
 | `effort_levels` | all | Accepted levels among `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` |
 
 Fields used when the model is behind a Messages backend (direction 2):
@@ -135,12 +135,13 @@ Fields used when the model is behind a Messages backend (direction 2):
 | `thinking_budgets` | 1024 to 65536 | Budget per level when `thinking_mode` is `enabled` |
 | `can_disable_thinking` | `true` | Accepts `thinking: {type: disabled}` |
 | `supports_thinking_display` | `true` | Accepts `thinking.display` |
-| `supports_forced_tool` | `true` | Accepts `tool_choice` `any` or a named tool |
+| `supports_forced_tool` | `false` | Accepts `tool_choice` `any` or a named tool; otherwise a forced choice becomes `auto` (the newest Claude models reject it) |
 | `supports_mid_system` | `false` | Accepts `system`-role messages inside `messages` |
 | `supports_auto_cache` | `true` | Accepts the top-level `cache_control` that turns on automatic caching |
 | `supports_web_search` | `true` | Offers the Anthropic web search server tool |
 | `default_max_tokens` | 32000 | `max_tokens` when the client sends no `max_output_tokens` |
 | `auto_compact_threshold` | 0 | When above 0, `truncation: auto` becomes compaction at this many tokens |
+| `context_window` | 0 | The model's context window in tokens; without a compaction threshold, `truncation: auto` drops the oldest turns to fit it |
 | `prefix_mismatch_drop_block` | `false` | Sends `thinking.block_binding.prefix_mismatch_behavior: drop_block`, so kept thinking that fails the prefix check is dropped instead of a 400; set `anthropic_beta` on the backend if the model needs the beta header |
 
 When a requested effort level is not accepted, the nearest accepted

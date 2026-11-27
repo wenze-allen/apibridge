@@ -1,0 +1,276 @@
+{
+  "description": "An apply_patch call whose operation fails end validation (update_file without a diff) is marked incomplete, so the client treats it as failed.",
+  "request": {
+    "model": "gpt-5.6",
+    "stream": true,
+    "input": "x",
+    "tools": [
+      {
+        "type": "apply_patch"
+      }
+    ]
+  },
+  "events": [
+    {
+      "type": "message_start",
+      "message": {
+        "id": "m",
+        "usage": {
+          "input_tokens": 3,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "type": "content_block_start",
+      "index": 0,
+      "content_block": {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "apply_patch",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_delta",
+      "index": 0,
+      "delta": {
+        "type": "input_json_delta",
+        "partial_json": "{\"type\":\"update_file\",\"path\":\"a.c\"}"
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 0
+    },
+    {
+      "type": "message_delta",
+      "delta": {
+        "stop_reason": "tool_use"
+      },
+      "usage": {
+        "output_tokens": 5
+      }
+    },
+    {
+      "type": "message_stop"
+    }
+  ],
+  "expect": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "apply_patch"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 0
+      }
+    },
+    {
+      "event": "response.in_progress",
+      "data": {
+        "type": "response.in_progress",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "apply_patch"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 1
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "id": "apc_000000000000000000000001",
+          "call_id": "t1",
+          "type": "apply_patch_call",
+          "status": "in_progress",
+          "operation": {
+            "type": "update_file",
+            "path": "a.c"
+          }
+        },
+        "sequence_number": 2
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "id": "apc_000000000000000000000001",
+          "call_id": "t1",
+          "type": "apply_patch_call",
+          "status": "incomplete",
+          "operation": {
+            "type": "update_file",
+            "path": "a.c"
+          }
+        },
+        "sequence_number": 3
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "completed",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [
+            {
+              "id": "apc_000000000000000000000001",
+              "call_id": "t1",
+              "type": "apply_patch_call",
+              "status": "incomplete",
+              "operation": {
+                "type": "update_file",
+                "path": "a.c"
+              }
+            }
+          ],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "apply_patch"
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 3,
+            "output_tokens": 5,
+            "total_tokens": 8
+          },
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 4
+      }
+    }
+  ],
+  "expect_message": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "apply_patch",
+        "input": {
+          "type": "update_file",
+          "path": "a.c"
+        }
+      }
+    ]
+  },
+  "expect_notes": {
+    "approx": "apply_patch"
+  }
+}

@@ -118,6 +118,7 @@
       "type": "message_stop"
     }
   ],
+  "roundtrip": true,
   "expect": [
     {
       "event": "response.created",
@@ -253,12 +254,39 @@
       }
     },
     {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "id": "rs_000000000000000000000002",
+          "type": "reasoning",
+          "summary": []
+        },
+        "sequence_number": 5
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "id": "rs_000000000000000000000002",
+          "type": "reasoning",
+          "summary": [],
+          "encrypted_content": "xlt1:eyJibG9ja3MiOlt7InR5cGUiOiJzZXJ2ZXJfdG9vbF91c2UiLCJpZCI6InNydnRvb2x1XzEiLCJuYW1lIjoid2ViX3NlYXJjaCIsImlucHV0Ijp7InF1ZXJ5IjoibmV3cyB0b2RheSJ9fV19"
+        },
+        "sequence_number": 6
+      }
+    },
+    {
       "event": "response.web_search_call.completed",
       "data": {
         "type": "response.web_search_call.completed",
         "item_id": "ws_000000000000000000000001",
         "output_index": 0,
-        "sequence_number": 5
+        "sequence_number": 7
       }
     },
     {
@@ -282,30 +310,57 @@
             ]
           }
         },
-        "sequence_number": 6
+        "sequence_number": 8
       }
     },
     {
       "event": "response.output_item.added",
       "data": {
         "type": "response.output_item.added",
-        "output_index": 1,
+        "output_index": 2,
         "item": {
-          "id": "msg_000000000000000000000002",
+          "id": "rs_000000000000000000000003",
+          "type": "reasoning",
+          "summary": []
+        },
+        "sequence_number": 9
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 2,
+        "item": {
+          "id": "rs_000000000000000000000003",
+          "type": "reasoning",
+          "summary": [],
+          "encrypted_content": "xlt1:eyJibG9ja3MiOlt7InR5cGUiOiJ3ZWJfc2VhcmNoX3Rvb2xfcmVzdWx0IiwidG9vbF91c2VfaWQiOiJzcnZ0b29sdV8xIiwiY29udGVudCI6W3sidHlwZSI6IndlYl9zZWFyY2hfcmVzdWx0IiwidXJsIjoiaHR0cHM6Ly9uLmV4YW1wbGUvMSIsInRpdGxlIjoiT25lIiwiZW5jcnlwdGVkX2NvbnRlbnQiOiJFIiwicGFnZV9hZ2UiOm51bGx9XX1dfQ=="
+        },
+        "sequence_number": 10
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 3,
+        "item": {
+          "id": "msg_000000000000000000000004",
           "type": "message",
           "status": "in_progress",
           "content": [],
           "role": "assistant"
         },
-        "sequence_number": 7
+        "sequence_number": 11
       }
     },
     {
       "event": "response.content_part.added",
       "data": {
         "type": "response.content_part.added",
-        "item_id": "msg_000000000000000000000002",
-        "output_index": 1,
+        "item_id": "msg_000000000000000000000004",
+        "output_index": 3,
         "content_index": 0,
         "part": {
           "type": "output_text",
@@ -313,27 +368,27 @@
           "logprobs": [],
           "text": ""
         },
-        "sequence_number": 8
+        "sequence_number": 12
       }
     },
     {
       "event": "response.output_text.delta",
       "data": {
         "type": "response.output_text.delta",
-        "item_id": "msg_000000000000000000000002",
-        "output_index": 1,
+        "item_id": "msg_000000000000000000000004",
+        "output_index": 3,
         "content_index": 0,
         "delta": "Héadline",
         "logprobs": [],
-        "sequence_number": 9
+        "sequence_number": 13
       }
     },
     {
       "event": "response.output_text.annotation.added",
       "data": {
         "type": "response.output_text.annotation.added",
-        "item_id": "msg_000000000000000000000002",
-        "output_index": 1,
+        "item_id": "msg_000000000000000000000004",
+        "output_index": 3,
         "content_index": 0,
         "annotation_index": 0,
         "annotation": {
@@ -343,27 +398,27 @@
           "url": "https://n.example/1",
           "title": "One"
         },
-        "sequence_number": 10
+        "sequence_number": 14
       }
     },
     {
       "event": "response.output_text.done",
       "data": {
         "type": "response.output_text.done",
-        "item_id": "msg_000000000000000000000002",
-        "output_index": 1,
+        "item_id": "msg_000000000000000000000004",
+        "output_index": 3,
         "content_index": 0,
         "text": "Héadline",
         "logprobs": [],
-        "sequence_number": 11
+        "sequence_number": 15
       }
     },
     {
       "event": "response.content_part.done",
       "data": {
         "type": "response.content_part.done",
-        "item_id": "msg_000000000000000000000002",
-        "output_index": 1,
+        "item_id": "msg_000000000000000000000004",
+        "output_index": 3,
         "content_index": 0,
         "part": {
           "type": "output_text",
@@ -379,16 +434,43 @@
           "logprobs": [],
           "text": "Héadline"
         },
-        "sequence_number": 12
+        "sequence_number": 16
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 4,
+        "item": {
+          "id": "rs_000000000000000000000005",
+          "type": "reasoning",
+          "summary": []
+        },
+        "sequence_number": 17
       }
     },
     {
       "event": "response.output_item.done",
       "data": {
         "type": "response.output_item.done",
-        "output_index": 1,
+        "output_index": 4,
         "item": {
-          "id": "msg_000000000000000000000002",
+          "id": "rs_000000000000000000000005",
+          "type": "reasoning",
+          "summary": [],
+          "encrypted_content": "xlt1:eyJjaXRhdGlvbnMiOlt7InR5cGUiOiJ3ZWJfc2VhcmNoX3Jlc3VsdF9sb2NhdGlvbiIsInVybCI6Imh0dHBzOi8vbi5leGFtcGxlLzEiLCJ0aXRsZSI6Ik9uZSIsImNpdGVkX3RleHQiOiJjIiwiZW5jcnlwdGVkX2luZGV4IjoiSSJ9XSwicGFydCI6MH0="
+        },
+        "sequence_number": 18
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 3,
+        "item": {
+          "id": "msg_000000000000000000000004",
           "type": "message",
           "status": "completed",
           "content": [
@@ -410,7 +492,7 @@
           "role": "assistant",
           "phase": "final_answer"
         },
-        "sequence_number": 13
+        "sequence_number": 19
       }
     },
     {
@@ -447,7 +529,19 @@
               }
             },
             {
-              "id": "msg_000000000000000000000002",
+              "id": "rs_000000000000000000000002",
+              "type": "reasoning",
+              "summary": [],
+              "encrypted_content": "xlt1:eyJibG9ja3MiOlt7InR5cGUiOiJzZXJ2ZXJfdG9vbF91c2UiLCJpZCI6InNydnRvb2x1XzEiLCJuYW1lIjoid2ViX3NlYXJjaCIsImlucHV0Ijp7InF1ZXJ5IjoibmV3cyB0b2RheSJ9fV19"
+            },
+            {
+              "id": "rs_000000000000000000000003",
+              "type": "reasoning",
+              "summary": [],
+              "encrypted_content": "xlt1:eyJibG9ja3MiOlt7InR5cGUiOiJ3ZWJfc2VhcmNoX3Rvb2xfcmVzdWx0IiwidG9vbF91c2VfaWQiOiJzcnZ0b29sdV8xIiwiY29udGVudCI6W3sidHlwZSI6IndlYl9zZWFyY2hfcmVzdWx0IiwidXJsIjoiaHR0cHM6Ly9uLmV4YW1wbGUvMSIsInRpdGxlIjoiT25lIiwiZW5jcnlwdGVkX2NvbnRlbnQiOiJFIiwicGFnZV9hZ2UiOm51bGx9XX1dfQ=="
+            },
+            {
+              "id": "msg_000000000000000000000004",
               "type": "message",
               "status": "completed",
               "content": [
@@ -468,6 +562,12 @@
               ],
               "role": "assistant",
               "phase": "final_answer"
+            },
+            {
+              "id": "rs_000000000000000000000005",
+              "type": "reasoning",
+              "summary": [],
+              "encrypted_content": "xlt1:eyJjaXRhdGlvbnMiOlt7InR5cGUiOiJ3ZWJfc2VhcmNoX3Jlc3VsdF9sb2NhdGlvbiIsInVybCI6Imh0dHBzOi8vbi5leGFtcGxlLzEiLCJ0aXRsZSI6Ik9uZSIsImNpdGVkX3RleHQiOiJjIiwiZW5jcnlwdGVkX2luZGV4IjoiSSJ9XSwicGFydCI6MH0="
             }
           ],
           "parallel_tool_calls": true,
@@ -507,7 +607,7 @@
           "user": null,
           "metadata": {}
         },
-        "sequence_number": 14
+        "sequence_number": 20
       }
     }
   ],

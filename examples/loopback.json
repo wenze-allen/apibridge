@@ -25,7 +25,9 @@
       "supports_sampling": true,
       "effort_levels": ["none", "low", "high", "max"],
       "supports_mid_system": true,
-      "supports_web_search": false
+      "supports_web_search": false,
+      "supports_forced_tool": true,
+      "context_window": 1048576
     }
   }
 }

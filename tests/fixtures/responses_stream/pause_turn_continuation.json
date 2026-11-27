@@ -103,6 +103,7 @@
       }
     ]
   ],
+  "roundtrip": true,
   "expect": [
     {
       "event": "response.created",

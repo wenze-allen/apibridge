@@ -1,5 +1,8 @@
 {
   "description": "Namespaced tool names are sanitized through the name table, consistently in tools, history, and tool_choice; parallel_tool_calls false disables parallel use.",
+  "caps": {
+    "supports_forced_tool": true
+  },
   "request": {
     "model": "gpt-5.6",
     "tools": [

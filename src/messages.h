@@ -75,6 +75,9 @@ void messages_stream_fail(struct messages_stream *s, const char *type,
 /* Ends the stream at EOF; emits an error if no terminal event came. */
 void messages_stream_finish(struct messages_stream *s, struct buf *out);
 bool messages_stream_done(const struct messages_stream *s);
+/* The usage of the backend's terminal event, or NULL. */
+const struct json *messages_stream_backend_usage(
+    const struct messages_stream *s);
 void messages_stream_free(struct messages_stream *s);
 void messages_stream_ping(struct buf *out);
 

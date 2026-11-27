@@ -1,5 +1,8 @@
 {
   "description": "Members the conversion does not read are recorded as DROP even when nested: in items, content parts, tools, namespace members, reasoning, and tool_choice.",
+  "caps": {
+    "supports_forced_tool": true
+  },
   "request": {
     "model": "gpt-5.6",
     "tools": [

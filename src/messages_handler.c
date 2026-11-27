@@ -150,9 +150,30 @@ route_for(struct app *app, struct http_conn *c, const struct json *body)
 	return route;
 }
 
+/* The estimated input of a converted request, as count_tokens sees it. */
+static long long
+estimate_input(const struct json *converted)
+{
+	return tokens_estimate(json_get(converted, "input")) +
+	    tokens_estimate(json_get(converted, "instructions")) +
+	    tokens_estimate(json_get(converted, "tools"));
+}
+
+/* Calibrates later estimates with the input count the backend reported. */
+static void
+observe_usage(const char *model, const struct json *converted,
+    const struct json *usage)
+{
+	long long actual;
+
+	if (json_get_int(usage, "input_tokens", &actual))
+		tokens_observe(model, estimate_input(converted), actual);
+}
+
 static void
 reply_converted(struct http_conn *c, const struct upstream_response *resp,
-    const struct messages_ctx *ctx, struct degrade *d)
+    const struct messages_ctx *ctx, struct degrade *d, const char *model,
+    const struct json *converted)
 {
 	struct json *parsed, *msg;
 	struct buf headers = BUF_INIT;
@@ -164,6 +185,7 @@ reply_converted(struct http_conn *c, const struct upstream_response *resp,
 		    "the backend returned a body that is not JSON", NULL);
 		return;
 	}
+	observe_usage(model, converted, json_get(parsed, "usage"));
 	msg = messages_convert_response(parsed, ctx, d, &status);
 	degrade_headers(d, &headers);
 	http_respond_json(c, status, buf_str(&headers), msg);
@@ -285,10 +307,12 @@ messages_handle(struct app *app, struct http_conn *c,
 		http_respond_json(c, (int)resp.status, buf_str(&headers), e);
 		json_free(e);
 	} else {
-		reply_converted(c, &resp, &ctx, &d);
+		reply_converted(c, &resp, &ctx, &d, model, converted);
 	}
 	upstream_response_free(&resp);
 	if (ctx.stream) {
+		observe_usage(model, converted,
+		    messages_stream_backend_usage(st.adapter));
 		messages_stream_free(st.adapter);
 		sse_free(&st.parser);
 		buf_free(&st.out);
@@ -385,11 +409,8 @@ messages_handle_count_tokens(struct app *app, struct http_conn *c,
 		upstream_response_free(&resp);
 		free(key);
 	}
-	if (n < 0) {
-		n = tokens_estimate(json_get(converted, "input")) +
-		    tokens_estimate(json_get(converted, "instructions")) +
-		    tokens_estimate(json_get(converted, "tools"));
-	}
+	if (n < 0)
+		n = tokens_calibrated(model, estimate_input(converted));
 	result = json_new_object();
 	json_set_int(result, "input_tokens", n);
 	http_respond_json(c, 200, NULL, result);

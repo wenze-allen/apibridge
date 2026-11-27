@@ -32,7 +32,7 @@ and its expected output. A fixture is a JSON file under
 | `messages_response` | `request`, `response` | `expect`, `expect_status`, `expect_notes` |
 | `messages_stream` | `request`, `events` or `sse` | `expect` (SSE as `{event, data}`), `expect_notes` |
 | `responses_request` | `request`, optional `history`, `store_items`, `options` | `expect`, `expect_notes`, `expect_store` |
-| `responses_stream` | `request`, `events` or `sse`, optional `continuations`, `end_paused` | `expect`, `expect_message`, `expect_notes` |
+| `responses_stream` | `request`, `events` or `sse`, optional `continuations`, `end_paused`, `roundtrip` | `expect`, `expect_message`, `expect_notes` |
 | `responses_message` | `request`, `message` | `expect`, `expect_notes` |
 
 `expect_notes` lists the fields recorded as DROP and APPROX and, for a
@@ -40,6 +40,11 @@ rejected request, the parameter and message. Generated IDs come from a
 counter in tests, so outputs are stable. A stream fixture gives either
 parsed `events` or `sse`, raw SSE text, which the runner feeds through
 the SSE parser in 7-byte pieces.
+
+A `responses_stream` fixture with `"roundtrip": true` is also checked
+the way a stateless client uses it: the output items of the Response
+are resent as input and converted back, and the assistant blocks must
+equal exactly what the backend produced.
 
 The `recorded_*` fixtures hold real traffic, recorded on both sides of
 the bridge while Claude Code 2.1.312 and Codex CLI 0.172.0 ran a tool
