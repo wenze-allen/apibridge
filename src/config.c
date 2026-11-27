@@ -141,6 +141,8 @@ caps_from_json(struct model_caps *caps, const struct json *j, char *err,
 		    offsetof(struct model_caps, supports_auto_cache) },
 		{ "supports_web_search",
 		    offsetof(struct model_caps, supports_web_search) },
+		{ "prefix_mismatch_drop_block",
+		    offsetof(struct model_caps, prefix_mismatch_drop_block) },
 	};
 	const struct json *v;
 	const char *mode;

@@ -17,6 +17,7 @@
 
 #include "buf.h"
 #include "json.h"
+#include "sse.h"
 #include "util.h"
 
 static int check_failures;
@@ -324,6 +325,47 @@ sse_to_json(const char *text, size_t len)
 		json_set(ev, "data", parsed);
 	}
 	return arr;
+}
+
+static inline int
+collect_event(void *arg, const char *type, const char *data, size_t len)
+{
+	struct json *ev;
+
+	(void)type;
+	if ((ev = json_parse(data, len, NULL, 0)) == NULL) {
+		fprintf(stderr, "recorded event is not JSON\n");
+		check_failures++;
+		return 0;
+	}
+	json_push(arg, ev);
+	return 0;
+}
+
+/*
+ * Returns the events of a fixture: "events" as given, or "sse", raw
+ * recorded SSE text, parsed by the real parser in 7-byte pieces.
+ */
+static inline struct json *
+fixture_events(const struct json *fx, const char *sse_key,
+    const char *events_key)
+{
+	const struct json *sse;
+	struct sse_parser p;
+	struct json *events;
+	size_t off, n;
+
+	sse = json_get(fx, sse_key);
+	if (!json_is(sse, JSON_STRING))
+		return json_dup(json_get(fx, events_key));
+	events = json_new_array();
+	sse_init(&p, collect_event, events);
+	for (off = 0; off < sse->len; off += n) {
+		n = sse->len - off < 7 ? sse->len - off : 7;
+		sse_feed(&p, sse->str + off, n);
+	}
+	sse_free(&p);
+	return events;
 }
 
 static inline int

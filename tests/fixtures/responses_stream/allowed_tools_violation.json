@@ -1,0 +1,428 @@
+{
+  "description": "allowed_tools keeps every tool in the request; the adapter flags a call to a tool outside the allowed set.",
+  "request": {
+    "model": "gpt-5.6",
+    "stream": true,
+    "input": "x",
+    "tools": [
+      {
+        "type": "function",
+        "name": "read",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "type": "function",
+        "name": "delete",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ],
+    "tool_choice": {
+      "type": "allowed_tools",
+      "mode": "auto",
+      "tools": [
+        {
+          "type": "function",
+          "name": "read"
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "type": "message_start",
+      "message": {
+        "id": "m",
+        "usage": {
+          "input_tokens": 3,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "type": "content_block_start",
+      "index": 0,
+      "content_block": {
+        "type": "tool_use",
+        "id": "t0",
+        "name": "read",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 0
+    },
+    {
+      "type": "content_block_start",
+      "index": 1,
+      "content_block": {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "delete",
+        "input": {}
+      }
+    },
+    {
+      "type": "content_block_stop",
+      "index": 1
+    },
+    {
+      "type": "message_delta",
+      "delta": {
+        "stop_reason": "tool_use"
+      },
+      "usage": {
+        "output_tokens": 4
+      }
+    },
+    {
+      "type": "message_stop"
+    }
+  ],
+  "expect": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": {
+            "type": "allowed_tools",
+            "mode": "auto",
+            "tools": [
+              {
+                "type": "function",
+                "name": "read"
+              }
+            ]
+          },
+          "tools": [
+            {
+              "type": "function",
+              "name": "read",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "type": "function",
+              "name": "delete",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 0
+      }
+    },
+    {
+      "event": "response.in_progress",
+      "data": {
+        "type": "response.in_progress",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": {
+            "type": "allowed_tools",
+            "mode": "auto",
+            "tools": [
+              {
+                "type": "function",
+                "name": "read"
+              }
+            ]
+          },
+          "tools": [
+            {
+              "type": "function",
+              "name": "read",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "type": "function",
+              "name": "delete",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 1
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "id": "fc_000000000000000000000001",
+          "type": "function_call",
+          "status": "in_progress",
+          "arguments": "",
+          "call_id": "t0",
+          "name": "read"
+        },
+        "sequence_number": 2
+      }
+    },
+    {
+      "event": "response.function_call_arguments.done",
+      "data": {
+        "type": "response.function_call_arguments.done",
+        "item_id": "fc_000000000000000000000001",
+        "output_index": 0,
+        "arguments": "{}",
+        "sequence_number": 3
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "id": "fc_000000000000000000000001",
+          "type": "function_call",
+          "status": "completed",
+          "arguments": "{}",
+          "call_id": "t0",
+          "name": "read"
+        },
+        "sequence_number": 4
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "id": "fc_000000000000000000000002",
+          "type": "function_call",
+          "status": "in_progress",
+          "arguments": "",
+          "call_id": "t1",
+          "name": "delete"
+        },
+        "sequence_number": 5
+      }
+    },
+    {
+      "event": "response.function_call_arguments.done",
+      "data": {
+        "type": "response.function_call_arguments.done",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "arguments": "{}",
+        "sequence_number": 6
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "id": "fc_000000000000000000000002",
+          "type": "function_call",
+          "status": "completed",
+          "arguments": "{}",
+          "call_id": "t1",
+          "name": "delete"
+        },
+        "sequence_number": 7
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "completed",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [
+            {
+              "id": "fc_000000000000000000000001",
+              "type": "function_call",
+              "status": "completed",
+              "arguments": "{}",
+              "call_id": "t0",
+              "name": "read"
+            },
+            {
+              "id": "fc_000000000000000000000002",
+              "type": "function_call",
+              "status": "completed",
+              "arguments": "{}",
+              "call_id": "t1",
+              "name": "delete"
+            }
+          ],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": null,
+          "reasoning": {
+            "effort": null,
+            "summary": null
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": true,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": {
+            "type": "allowed_tools",
+            "mode": "auto",
+            "tools": [
+              {
+                "type": "function",
+                "name": "read"
+              }
+            ]
+          },
+          "tools": [
+            {
+              "type": "function",
+              "name": "read",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            },
+            {
+              "type": "function",
+              "name": "delete",
+              "parameters": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 3,
+            "output_tokens": 4,
+            "total_tokens": 7
+          },
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 8
+      }
+    }
+  ],
+  "expect_message": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "t0",
+        "name": "read",
+        "input": {}
+      },
+      {
+        "type": "tool_use",
+        "id": "t1",
+        "name": "delete",
+        "input": {}
+      }
+    ]
+  },
+  "expect_notes": {
+    "approx": "tool_choice.allowed_tools,tool_choice.allowed_tools.violation"
+  }
+}

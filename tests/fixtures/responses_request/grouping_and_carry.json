@@ -1,5 +1,5 @@
 {
-  "description": "A leading developer message joins the system; reasoning with the carrier restores thinking; assistant message and parallel calls form one assistant turn; outputs and following user text form one user turn with the results first.",
+  "description": "A leading developer message joins the system; assistant message and parallel calls form one assistant turn; outputs and following user text form one user turn with the results first. A foreign reasoning item sits between two carried ones, so the older carried thinking is dropped too: kept thinking must stay contiguous.",
   "request": {
     "model": "gpt-5.6",
     "instructions": "Top.",
@@ -167,11 +167,6 @@
       {
         "role": "assistant",
         "content": [
-          {
-            "type": "thinking",
-            "thinking": "Need both.",
-            "signature": "SIG1"
-          },
           {
             "type": "text",
             "text": "Checking."

@@ -170,6 +170,7 @@
     }
   },
   "expect_notes": {
+    "dropped": "tools.namespace.description",
     "approx": "tools.custom"
   },
   "expect_store": {

@@ -22,7 +22,8 @@ struct stream_state {
 	const char *headers;
 	long long last_write;
 	long long ping_ms;
-	bool started;
+	bool started; /* the HTTP response head is out */
+	bool events;  /* the backend has sent an event */
 	bool gone;
 };
 
@@ -68,6 +69,7 @@ on_event(void *arg, const char *type, const char *data, size_t len)
 		log_warn("skipping a backend event that is not JSON: %s", err);
 		return 0;
 	}
+	st->events = true;
 	messages_stream_feed(st->adapter, ev, &st->out);
 	json_free(ev);
 	return flush(st) == -1 ? 1 : 0;
@@ -86,9 +88,15 @@ on_tick(void *arg)
 {
 	struct stream_state *st = arg;
 
-	if (st->started && st->ping_ms > 0 &&
-	    mono_ms() - st->last_write >= st->ping_ms) {
-		messages_stream_ping(&st->out);
+	if (st->ping_ms > 0 && mono_ms() - st->last_write >= st->ping_ms) {
+		/*
+		 * While the backend is silent, keep the client's connection
+		 * alive. Before message_start only a comment is valid.
+		 */
+		if (st->events)
+			messages_stream_ping(&st->out);
+		else
+			sse_write_comment(&st->out, "waiting for the backend");
 		flush(st);
 	}
 	return st->gone ? 1 : 0;
@@ -230,7 +238,7 @@ messages_handle(struct app *app, struct http_conn *c,
 			req.arg = &st;
 		}
 		upstream_post(&req, &resp);
-		if (attempt == 0 && !st.started &&
+		if (attempt == 0 && !st.events &&
 		    is_reasoning_rejection(&resp) &&
 		    messages_strip_reasoning(converted) > 0) {
 			/*
@@ -250,7 +258,21 @@ messages_handle(struct app *app, struct http_conn *c,
 		break;
 	}
 	ok = resp.status >= 200 && resp.status < 300;
-	if (ctx.stream && (st.started || ok)) {
+	if (ctx.stream && st.started && !ok) {
+		/*
+		 * A keep-alive already committed the 200, so the backend's
+		 * error goes into the stream.
+		 */
+		e = resp.status == 0 ? messages_error("api_error", resp.error) :
+				       messages_error_from_backend(resp.status,
+					   buf_str(&resp.body), resp.body.len);
+		messages_stream_fail(st.adapter,
+		    json_get_str(json_get(e, "error"), "type"),
+		    json_get_str(json_get(e, "error"), "message"), &st.out);
+		json_free(e);
+		flush(&st);
+		http_stream_end(c);
+	} else if (ctx.stream && (st.started || ok)) {
 		/* A started stream, or a 2xx stream with no event at all. */
 		messages_stream_finish(st.adapter, &st.out);
 		flush(&st);

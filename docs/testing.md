@@ -17,7 +17,7 @@ UndefinedBehaviorSanitizer:
 | `config_test` | Configuration parsing, routes, the capability table, nearest effort level, usage arithmetic |
 | `messages_test` | Direction 1 golden fixtures: request conversion, response conversion, stream adapter |
 | `responses_test` | Direction 2 golden fixtures: request conversion, stream adapter, Message conversion |
-| `server_test` | End to end: the bridge and a scripted mock backend in one process, driven over HTTP |
+| `server_test` | End to end: the bridge and a scripted mock backend in one process, driven over HTTP, including a slow backend and keep-alives |
 | `live_test` | Optional, against a running bridge and a real backend; skipped unless `APIBRIDGE_LIVE_URL` is set |
 
 ## Golden fixtures
@@ -30,14 +30,25 @@ and its expected output. A fixture is a JSON file under
 |---|---|---|
 | `messages_request` | `request`, optional `caps`, `model`, `strict` | `expect`, `expect_notes` |
 | `messages_response` | `request`, `response` | `expect`, `expect_status`, `expect_notes` |
-| `messages_stream` | `request`, `events` | `expect` (SSE as `{event, data}`), `expect_notes` |
+| `messages_stream` | `request`, `events` or `sse` | `expect` (SSE as `{event, data}`), `expect_notes` |
 | `responses_request` | `request`, optional `history`, `store_items`, `options` | `expect`, `expect_notes`, `expect_store` |
-| `responses_stream` | `request`, `events`, optional `continuations`, `end_paused` | `expect`, `expect_message`, `expect_notes` |
+| `responses_stream` | `request`, `events` or `sse`, optional `continuations`, `end_paused` | `expect`, `expect_message`, `expect_notes` |
 | `responses_message` | `request`, `message` | `expect`, `expect_notes` |
 
 `expect_notes` lists the fields recorded as DROP and APPROX and, for a
 rejected request, the parameter and message. Generated IDs come from a
-counter in tests, so outputs are stable.
+counter in tests, so outputs are stable. A stream fixture gives either
+parsed `events` or `sse`, raw SSE text, which the runner feeds through
+the SSE parser in 7-byte pieces.
+
+The `recorded_*` fixtures hold real traffic, recorded on both sides of
+the bridge while Claude Code 2.1.312 and Codex CLI 0.172.0 ran a tool
+task against DeepSeek: each client's second-turn request, and
+DeepSeek's raw stream for the first turn. They were sanitized before
+being committed: system, developer, and long texts are replaced by
+length placeholders, identifiers are replaced, the request echo is
+removed from Responses snapshots, and Codex's connector namespaces are
+left out. The structure is as the clients and the backend sent it.
 
 To add a case, write the input fields and run the suite with
 `UPDATE_FIXTURES=1`, which fills in the expected fields from the
@@ -56,7 +67,9 @@ tool calls (the Bifrost stop_reason bug), parallel tool calls with
 deferred text, multi-turn thinking with tools, redacted thinking (the
 Bifrost drop), tool arguments cut off by max tokens, image input,
 refusal, plus stop sequences split across deltas, late tool names,
-tool pairing repair, `pause_turn` continuation, and every REJECT rule.
+tool pairing repair, kept-thinking contiguity, `allowed_tools`
+checks, unknown nested fields, `pause_turn` continuation, and every
+REJECT rule.
 
 ## Live test
 

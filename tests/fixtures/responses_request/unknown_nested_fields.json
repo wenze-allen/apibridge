@@ -1,0 +1,173 @@
+{
+  "description": "Members the conversion does not read are recorded as DROP even when nested: in items, content parts, tools, namespace members, reasoning, and tool_choice.",
+  "request": {
+    "model": "gpt-5.6",
+    "tools": [
+      {
+        "type": "function",
+        "name": "f",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "defer_loading": true
+      },
+      {
+        "type": "namespace",
+        "name": "ns",
+        "description": "Group.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "g",
+            "output_schema": {}
+          }
+        ]
+      },
+      {
+        "type": "web_search",
+        "fancy": 1
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "name": "f",
+      "weight": 2
+    },
+    "reasoning": {
+      "effort": "low",
+      "budget": 9
+    },
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x",
+            "annotations": []
+          }
+        ],
+        "extra": 1
+      },
+      {
+        "type": "function_call",
+        "call_id": "c",
+        "name": "f",
+        "arguments": "{}",
+        "provider_data": {}
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "c",
+        "output": "ok",
+        "created_by": "me"
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "x"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "c",
+            "name": "f",
+            "input": {}
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "c",
+            "content": "ok"
+          }
+        ]
+      }
+    ],
+    "thinking": {
+      "type": "adaptive",
+      "display": "omitted"
+    },
+    "output_config": {
+      "effort": "low"
+    },
+    "tools": [
+      {
+        "name": "f",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "ns__g",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "type": "web_search_20250305",
+        "name": "web_search"
+      }
+    ],
+    "tool_choice": {
+      "type": "tool",
+      "name": "f"
+    },
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "dropped": "input.message.extra,content.input_text.annotations,input.function_call.provider_data,input.function_call_output.created_by,tools.function.defer_loading,tools.namespace.description,tools.namespace.function.output_schema,tools.web_search.fancy,reasoning.budget,tool_choice.weight",
+    "approx": "web_search"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x",
+            "annotations": []
+          }
+        ],
+        "extra": 1
+      },
+      {
+        "type": "function_call",
+        "call_id": "c",
+        "name": "f",
+        "arguments": "{}",
+        "provider_data": {}
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "c",
+        "output": "ok",
+        "created_by": "me"
+      }
+    ],
+    "system_items": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "description": "Strict mode rejects an unknown nested field as well.",
+  "strict": true,
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": "x",
+        "extra": 1
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "input.message.extra",
+    "reject_message": "input.message.extra is not supported in strict mode: unknown field"
+  }
+}

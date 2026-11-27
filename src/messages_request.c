@@ -1129,6 +1129,88 @@ validate(const struct json *req, struct messages_ctx *ctx, struct degrade *d)
 	return !d->rejected;
 }
 
+/* Known members of each content block type the converter reads. */
+static const struct {
+	const char *type;
+	const char *keys;
+} block_keys[] = {
+	{ "text", "type text cache_control citations" },
+	{ "image", "type source cache_control" },
+	{ "document", "type source title context citations cache_control" },
+	{ "tool_result", "type tool_use_id content is_error cache_control" },
+	{ "tool_use", "type id name input cache_control" },
+	{ "thinking", "type thinking signature" },
+	{ "redacted_thinking", "type data" },
+};
+
+static void
+check_blocks(struct degrade *d, const struct json *content)
+{
+	struct buf where = BUF_INIT;
+	size_t i, k;
+
+	for (i = 0; i < json_len(content); i++) {
+		const struct json *b = content->kids[i];
+		const char *type = json_get_str(b, "type");
+
+		for (k = 0; k < sizeof(block_keys) / sizeof(block_keys[0]);
+		    k++) {
+			if (!str_eq(type, block_keys[k].type))
+				continue;
+			buf_reset(&where);
+			buf_addf(&where, "content.%s", type);
+			degrade_unknown(d, b, buf_str(&where),
+			    block_keys[k].keys);
+		}
+	}
+	buf_free(&where);
+}
+
+/*
+ * Records the nested members the conversion does not read, so that
+ * unknown fields are never swallowed silently.
+ */
+static void
+check_nested_fields(const struct json *req, struct degrade *d)
+{
+	const struct json *v;
+	size_t i;
+
+	v = json_get(req, "messages");
+	for (i = 0; i < json_len(v); i++) {
+		degrade_unknown(d, v->kids[i], "messages", "role content");
+		check_blocks(d, json_get(v->kids[i], "content"));
+	}
+	if (json_is(v = json_get(req, "system"), JSON_ARRAY)) {
+		for (i = 0; i < v->nkids; i++)
+			degrade_unknown(d, v->kids[i], "system",
+			    "type text cache_control citations");
+	}
+	v = json_get(req, "tools");
+	for (i = 0; i < json_len(v); i++) {
+		const char *type = json_get_str(v->kids[i], "type");
+
+		if (type == NULL || str_eq(type, "custom"))
+			degrade_unknown(d, v->kids[i], "tools",
+			    "type name description input_schema strict "
+			    "cache_control");
+		else if (str_has_prefix(type, "web_search_"))
+			degrade_unknown(d, v->kids[i], "tools.web_search",
+			    "type name allowed_domains blocked_domains "
+			    "user_location max_uses cache_control");
+	}
+	degrade_unknown(d, json_get(req, "thinking"), "thinking",
+	    "type budget_tokens display");
+	degrade_unknown(d, json_get(req, "tool_choice"), "tool_choice",
+	    "type name disable_parallel_tool_use");
+	degrade_unknown(d, json_get(req, "context_management"),
+	    "context_management", "edits");
+	v = json_get(req, "mcp_servers");
+	for (i = 0; i < json_len(v); i++)
+		degrade_unknown(d, v->kids[i], "mcp_servers",
+		    "type url name authorization_token tool_configuration");
+}
+
 static void
 collect_stop_sequences(const struct json *stops, struct messages_ctx *ctx,
     struct degrade *d)
@@ -1167,6 +1249,9 @@ messages_convert_request(const struct json *req, const char *backend_model,
 	cv.caps = caps;
 	cv.d = d;
 	if (!validate(req, ctx, d))
+		return NULL;
+	check_nested_fields(req, d);
+	if (d->rejected)
 		return NULL;
 	ctx->client_model = xstrdup(json_get_str(req, "model"));
 	ctx->stream = json_get_bool(req, "stream", false);

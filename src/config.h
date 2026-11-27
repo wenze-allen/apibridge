@@ -60,6 +60,7 @@ struct model_caps {
 	bool supports_mid_system;
 	bool supports_auto_cache;
 	bool supports_web_search;
+	bool prefix_mismatch_drop_block;
 };
 
 struct backend {

@@ -50,7 +50,7 @@ directions through the bridge itself.
 | `strict` | `false` | Turn every request-side APPROX and DROP into a 400 |
 | `reject_forced_tool` | `false` | Reject forced tool use on models that do not support it, instead of using `auto` |
 | `pause_turn_limit` | `5` | Backend calls added to continue after `pause_turn` |
-| `ping_interval_seconds` | `10` | Idle time before a stream gets a ping (`0` disables it) |
+| `ping_interval_seconds` | `10` | Idle time before a stream gets a keep-alive (`0` disables it); before the backend's first byte this commits the 200, and a later backend error then arrives in the stream |
 | `max_body_bytes` | 33554432 | Largest request body accepted |
 | `client_api_keys` | none | When set, clients must send one of these keys in `x-api-key` or `Authorization: Bearer` |
 | `store` | see below | The direction 2 response store |
@@ -141,6 +141,7 @@ Fields used when the model is behind a Messages backend (direction 2):
 | `supports_web_search` | `true` | Offers the Anthropic web search server tool |
 | `default_max_tokens` | 32000 | `max_tokens` when the client sends no `max_output_tokens` |
 | `auto_compact_threshold` | 0 | When above 0, `truncation: auto` becomes compaction at this many tokens |
+| `prefix_mismatch_drop_block` | `false` | Sends `thinking.block_binding.prefix_mismatch_behavior: drop_block`, so kept thinking that fails the prefix check is dropped instead of a 400; set `anthropic_beta` on the backend if the model needs the beta header |
 
 When a requested effort level is not accepted, the nearest accepted
 level is used, the higher one on a tie, and the change is recorded as

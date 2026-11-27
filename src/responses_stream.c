@@ -455,6 +455,22 @@ start_text(struct responses_stream *s, struct block *b, const struct json *cb,
 						    json_new_array();
 }
 
+/*
+ * tool_choice.allowed_tools keeps the full tool list in the request, so
+ * a call outside the allowed set is flagged here.
+ */
+static void
+check_allowed(struct responses_stream *s, const char *backend_name)
+{
+	if (backend_name == NULL ||
+	    responses_tool_allowed(s->ctx, backend_name))
+		return;
+	log_warn("the model called %s, which allowed_tools excludes",
+	    backend_name);
+	degrade_approx(s->d, "tool_choice.allowed_tools.violation",
+	    "the model called a tool outside allowed_tools");
+}
+
 /* Sets the client's name, and namespace, for a backend tool name. */
 static void
 set_client_name(struct responses_stream *s, struct json *item,
@@ -487,6 +503,7 @@ start_tool(struct responses_stream *s, struct block *b, const struct json *cb,
 	s->msg_item = -1;
 	id = json_get_str(cb, "id");
 	name = json_get_str(cb, "name");
+	check_allowed(s, name);
 	b->tool = responses_tool_kind(s->ctx, name);
 	b->raw = json_dup(cb);
 	item = json_new_object();
@@ -531,6 +548,7 @@ start_server_tool(struct responses_stream *s, struct block *b,
 	resolve_held(s, "commentary", out);
 	s->msg_item = -1;
 	b->raw = json_dup(cb);
+	check_allowed(s, json_get_str(cb, "name"));
 	if (!json_is_str(json_get(cb, "name"), "web_search")) {
 		b->kind = BLOCK_IGNORED;
 		degrade_drop(s->d, "server_tool_use",

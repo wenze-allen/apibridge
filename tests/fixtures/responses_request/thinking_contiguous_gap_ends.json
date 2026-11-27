@@ -1,0 +1,384 @@
+{
+  "description": "Foreign reasoning at the oldest and newest turns only trims the ends, which is allowed: the carried thinking in between is kept.",
+  "request": {
+    "model": "gpt-5.6",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u1"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_1",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t1"
+          }
+        ],
+        "encrypted_content": "gAAAA-foreign"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a1"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u2"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_2",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t2"
+          }
+        ],
+        "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJTMiJ9"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a2"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u3"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_3",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t3"
+          }
+        ],
+        "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJTMyJ9"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a3"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u4"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_4",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t4"
+          }
+        ],
+        "encrypted_content": "gAAAA-foreign"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a4"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u5"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "claude-test",
+    "max_tokens": 32000,
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u1"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "a1"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u2"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "t2",
+            "signature": "S2"
+          },
+          {
+            "type": "text",
+            "text": "a2"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u3"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "t3",
+            "signature": "S3"
+          },
+          {
+            "type": "text",
+            "text": "a3"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u4"
+          }
+        ]
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "a4"
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "u5"
+          }
+        ]
+      }
+    ],
+    "cache_control": {
+      "type": "ephemeral"
+    }
+  },
+  "expect_notes": {
+    "dropped": "reasoning"
+  },
+  "expect_store": {
+    "input_items": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u1"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_1",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t1"
+          }
+        ],
+        "encrypted_content": "gAAAA-foreign"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a1"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u2"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_2",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t2"
+          }
+        ],
+        "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJTMiJ9"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a2"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u3"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_3",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t3"
+          }
+        ],
+        "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJTMyJ9"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a3"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u4"
+          }
+        ]
+      },
+      {
+        "type": "reasoning",
+        "id": "rs_4",
+        "summary": [
+          {
+            "type": "summary_text",
+            "text": "t4"
+          }
+        ],
+        "encrypted_content": "gAAAA-foreign"
+      },
+      {
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "a4"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "u5"
+          }
+        ]
+      }
+    ],
+    "system_items": []
+  }
+}

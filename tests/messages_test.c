@@ -116,8 +116,7 @@ run_stream(const char *path, struct json *fx, bool *dirty)
 	struct model_caps caps;
 	struct messages_ctx ctx;
 	struct degrade d;
-	struct json *req;
-	const struct json *events;
+	struct json *req, *events;
 	struct buf out = BUF_INIT;
 	size_t i;
 
@@ -127,9 +126,10 @@ run_stream(const char *path, struct json *fx, bool *dirty)
 		fprintf(stderr, "  %s: request rejected: %s\n", path,
 		    d.message);
 	s = messages_stream_new(&ctx, &d);
-	events = json_get(fx, "events");
+	events = fixture_events(fx, "sse", "events");
 	for (i = 0; i < json_len(events); i++)
 		messages_stream_feed(s, events->kids[i], &out);
+	json_free(events);
 	messages_stream_finish(s, &out);
 	check_expect(path, fx, "expect", sse_to_json(buf_str(&out), out.len),
 	    dirty);

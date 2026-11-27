@@ -1,0 +1,113 @@
+{
+  "description": "Members the conversion does not read are recorded as DROP even when nested: in messages, content blocks, tools, thinking, and tool_choice.",
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "thinking": {
+      "type": "adaptive",
+      "budget_tokens": 5
+    },
+    "tools": [
+      {
+        "name": "get_weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "defer_loading": true,
+        "input_examples": [
+          {}
+        ]
+      }
+    ],
+    "tool_choice": {
+      "type": "auto",
+      "priority": 1
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "x",
+            "lang": "en"
+          }
+        ],
+        "name": "bob"
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "tool_use",
+            "id": "t1",
+            "name": "get_weather",
+            "input": {},
+            "caller": {
+              "type": "direct"
+            }
+          }
+        ]
+      },
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "tool_result",
+            "tool_use_id": "t1",
+            "content": "ok"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "model": "gpt-test",
+    "input": [
+      {
+        "type": "message",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "x"
+          }
+        ]
+      },
+      {
+        "type": "function_call",
+        "call_id": "t1",
+        "name": "get_weather",
+        "arguments": "{}"
+      },
+      {
+        "type": "function_call_output",
+        "call_id": "t1",
+        "output": "ok"
+      }
+    ],
+    "max_output_tokens": 100,
+    "reasoning": {
+      "effort": "high",
+      "summary": "auto"
+    },
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_weather",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        },
+        "strict": false
+      }
+    ],
+    "tool_choice": "auto",
+    "store": false,
+    "include": ["reasoning.encrypted_content"]
+  },
+  "expect_notes": {
+    "dropped": "messages.name,content.text.lang,content.tool_use.caller,tools.defer_loading,tools.input_examples,tool_choice.priority"
+  }
+}

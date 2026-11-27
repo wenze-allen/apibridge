@@ -69,6 +69,9 @@ struct messages_stream *messages_stream_new(const struct messages_ctx *ctx,
     struct degrade *d);
 void messages_stream_feed(struct messages_stream *s, const struct json *ev,
     struct buf *out);
+/* Ends the stream with an Anthropic error event of the given type. */
+void messages_stream_fail(struct messages_stream *s, const char *type,
+    const char *message, struct buf *out);
 /* Ends the stream at EOF; emits an error if no terminal event came. */
 void messages_stream_finish(struct messages_stream *s, struct buf *out);
 bool messages_stream_done(const struct messages_stream *s);

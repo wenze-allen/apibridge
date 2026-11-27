@@ -26,6 +26,8 @@
 	"Tool call was interrupted before any output was recorded."
 #define SYSTEM_TAG_OPEN	 "<system_message>\n"
 #define SYSTEM_TAG_CLOSE "\n</system_message>"
+/* Marks where reasoning was dropped; removed before the request goes out. */
+#define DROPPED_THINKING "apibridge_dropped_thinking"
 
 enum role {
 	ROLE_USER,
@@ -80,6 +82,7 @@ responses_ctx_free(struct responses_ctx *ctx)
 	json_free(ctx->echo);
 	json_free(ctx->input_items);
 	json_free(ctx->system_items);
+	json_free(ctx->allowed_tools);
 	memset(ctx, 0, sizeof(*ctx));
 }
 
@@ -93,6 +96,21 @@ responses_tool_entry(const struct responses_ctx *ctx, const char *backend_name)
 			return &ctx->kinds[i];
 	}
 	return NULL;
+}
+
+bool
+responses_tool_allowed(const struct responses_ctx *ctx,
+    const char *backend_name)
+{
+	size_t i;
+
+	if (ctx->allowed_tools == NULL)
+		return true;
+	for (i = 0; i < json_len(ctx->allowed_tools); i++) {
+		if (json_is_str(ctx->allowed_tools->kids[i], backend_name))
+			return true;
+	}
+	return false;
 }
 
 enum tool_kind
@@ -483,6 +501,9 @@ convert_reasoning(struct rconv *rc, const struct json *item)
 		degrade_drop(rc->d, "reasoning",
 		    "reasoning without the xlt1: carrier; a thinking "
 		    "signature cannot be forged");
+		b = json_new_object();
+		json_set_str(b, "type", DROPPED_THINKING);
+		add_block(rc, ROLE_ASSISTANT, b);
 		return;
 	}
 	sig = json_get_str(obj, "signature");
@@ -1054,6 +1075,76 @@ limit_breakpoints(struct rconv *rc, const struct json *messages, size_t allowed)
 }
 
 static bool
+is_thinking_block(const struct json *b)
+{
+	const char *t = json_get_str(b, "type");
+
+	return str_eq(t, "thinking") || str_eq(t, "redacted_thinking");
+}
+
+static bool
+is_dropped_marker(const struct json *b)
+{
+	return json_is_str(json_get(b, "type"), DROPPED_THINKING);
+}
+
+/*
+ * Kept thinking must stay contiguous: the oldest, the newest, or all
+ * of it may go, but not a segment in the middle. When reasoning was
+ * dropped where later thinking is kept, every thinking block before
+ * that gap goes too, leaving the newest contiguous run.
+ */
+static void
+keep_thinking_contiguous(struct rconv *rc)
+{
+	size_t i, j, gap_group, gap_block;
+	bool gap, kept_after, removed, before;
+
+	gap = false;
+	kept_after = false;
+	gap_group = 0;
+	gap_block = 0;
+	for (i = rc->ngroups; i > 0 && !gap; i--) {
+		const struct json *c = rc->groups[i - 1].content;
+
+		for (j = json_len(c); j > 0; j--) {
+			const struct json *b = c->kids[j - 1];
+
+			if (is_thinking_block(b)) {
+				kept_after = true;
+			} else if (is_dropped_marker(b) && kept_after) {
+				gap = true;
+				gap_group = i - 1;
+				gap_block = j - 1;
+				break;
+			}
+		}
+	}
+	removed = false;
+	for (i = 0; i < rc->ngroups; i++) {
+		struct json *c = rc->groups[i].content;
+
+		for (j = json_len(c); j > 0; j--) {
+			const struct json *b = c->kids[j - 1];
+
+			before = gap &&
+			    (i < gap_group ||
+				(i == gap_group && j - 1 < gap_block));
+			if (is_dropped_marker(b) ||
+			    (before && is_thinking_block(b))) {
+				if (is_thinking_block(b))
+					removed = true;
+				json_free(json_take_at(c, j - 1));
+			}
+		}
+	}
+	if (removed)
+		degrade_drop(rc->d, "reasoning",
+		    "thinking before a dropped reasoning item was removed so "
+		    "the kept thinking stays contiguous");
+}
+
+static bool
 is_thinking_only(const struct json *content)
 {
 	size_t i;
@@ -1076,6 +1167,7 @@ build_messages(struct rconv *rc)
 	place_system_groups(rc);
 	merge_groups(rc);
 	repair_pairing(rc);
+	keep_thinking_contiguous(rc);
 	merge_groups(rc);
 	if (rc->ngroups > 0 &&
 	    rc->groups[rc->ngroups - 1].role == ROLE_ASSISTANT &&
@@ -1560,6 +1652,39 @@ forced_choice(struct rconv *rc, struct json *choice)
 	return choice;
 }
 
+/* Records the backend names that tool_choice.allowed_tools permits. */
+static void
+record_allowed_tools(struct rconv *rc, const struct json *tools)
+{
+	struct json *allowed;
+	size_t i;
+
+	allowed = json_new_array();
+	for (i = 0; i < json_len(tools); i++) {
+		const struct json *t = tools->kids[i];
+		const char *type = json_get_str(t, "type");
+		const char *name = json_get_str(t, "name");
+		char *qualified;
+
+		if ((str_eq(type, "function") || str_eq(type, "custom")) &&
+		    name != NULL) {
+			qualified = qualified_name(json_get_str(t, "namespace"),
+			    name);
+			json_push(allowed,
+			    json_new_str(
+				tool_names_add(&rc->ctx->names, qualified)));
+			free(qualified);
+		} else if (str_has_prefix(type, "web_search")) {
+			json_push(allowed, json_new_str("web_search"));
+		} else if (str_eq(type, "local_shell") ||
+		    str_eq(type, "shell") || str_eq(type, "apply_patch")) {
+			json_push(allowed, json_new_str(type));
+		}
+	}
+	json_free(rc->ctx->allowed_tools);
+	rc->ctx->allowed_tools = allowed;
+}
+
 static struct json *
 convert_tool_choice(struct rconv *rc, const struct json *tc,
     const struct json *tools)
@@ -1600,9 +1725,13 @@ convert_tool_choice(struct rconv *rc, const struct json *tc,
 		return forced_choice(rc, out);
 	}
 	if (str_eq(type, "allowed_tools")) {
-		/* Filtering the tool list would change the prefix. */
+		/*
+		 * Filtering the tool list would change the prefix, so the
+		 * full list stays and the stream adapter checks the calls.
+		 */
 		degrade_approx(rc->d, "tool_choice.allowed_tools",
-		    "kept the full tool list");
+		    "kept the full tool list; calls are checked instead");
+		record_allowed_tools(rc, json_get(tc, "tools"));
 		if (json_is_str(json_get(tc, "mode"), "required")) {
 			json_set_str(out, "type", "any");
 			return forced_choice(rc, out);
@@ -1686,6 +1815,16 @@ convert_reasoning_param(struct rconv *rc, const struct json *req,
 		thinking = json_set(out, "thinking", json_new_object());
 		json_set_str(thinking, "type", "adaptive");
 		json_set_str(output_config, "effort", effort_name(got));
+	}
+	if (rc->caps->prefix_mismatch_drop_block) {
+		/*
+		 * A model that checks the prefix of kept thinking drops the
+		 * blocks that fail the check instead of returning 400.
+		 */
+		struct json *bb = json_set(thinking, "block_binding",
+		    json_new_object());
+
+		json_set_str(bb, "prefix_mismatch_behavior", "drop_block");
 	}
 	rc->ctx->summarized = !json_is_none(summary) &&
 	    !json_is_str(summary, "none");
@@ -1773,6 +1912,135 @@ validate(struct rconv *rc, const struct json *req)
 			degrade_drop(rc->d, req->kids[i]->key, "unknown field");
 	}
 	return !rc->d->rejected;
+}
+
+/* Known members of each input item, content part, and tool type. */
+struct key_list {
+	const char *type;
+	const char *keys;
+};
+
+static const struct key_list item_keys[] = {
+	{ "message", "type role content id status phase" },
+	{ "reasoning", "type id summary encrypted_content content status" },
+	{ "function_call", "type id call_id name arguments status namespace" },
+	{ "function_call_output", "type id call_id output status" },
+	{ "custom_tool_call", "type id call_id name input namespace status" },
+	{ "custom_tool_call_output", "type id call_id output status" },
+	{ "local_shell_call", "type id call_id action status" },
+	{ "local_shell_call_output", "type id call_id output status" },
+	{ "shell_call", "type id call_id action status" },
+	{ "shell_call_output",
+	    "type id call_id output max_output_length status" },
+	{ "apply_patch_call", "type id call_id operation status" },
+	{ "apply_patch_call_output", "type id call_id output status" },
+	{ "item_reference", "type id" },
+};
+
+static const struct key_list part_keys[] = {
+	{ "input_text", "type text prompt_cache_breakpoint" },
+	{ "output_text", "type text annotations logprobs" },
+	{ "input_image", "type image_url file_id detail" },
+	{ "input_file", "type file_data file_url file_id filename" },
+	{ "refusal", "type refusal" },
+};
+
+static const struct key_list tool_keys[] = {
+	{ "function", "type name description parameters strict" },
+	{ "custom", "type name description format" },
+	{ "namespace", "type name tools" },
+	{ "mcp",
+	    "type server_label server_url require_approval authorization "
+	    "allowed_tools connector_id" },
+	{ "local_shell", "type" },
+	{ "shell", "type" },
+	{ "apply_patch", "type" },
+};
+
+#define NKEYS(table) (sizeof(table) / sizeof((table)[0]))
+
+/* Checks obj against the table entry for its type, if there is one. */
+static void
+check_typed(struct degrade *d, const struct json *obj, const char *type,
+    const char *where, const struct key_list *table, size_t n)
+{
+	struct buf field = BUF_INIT;
+	size_t k;
+
+	for (k = 0; k < n; k++) {
+		if (!str_eq(type, table[k].type))
+			continue;
+		buf_addf(&field, "%s.%s", where, type);
+		degrade_unknown(d, obj, buf_str(&field), table[k].keys);
+		break;
+	}
+	buf_free(&field);
+}
+
+static void
+check_parts(struct degrade *d, const struct json *parts)
+{
+	size_t i;
+
+	for (i = 0; i < json_len(parts); i++)
+		check_typed(d, parts->kids[i],
+		    json_get_str(parts->kids[i], "type"), "content", part_keys,
+		    NKEYS(part_keys));
+}
+
+static void
+check_tool(struct degrade *d, const struct json *t, const char *where)
+{
+	const char *type = json_get_str(t, "type");
+	const struct json *members;
+	size_t i;
+
+	if (str_has_prefix(type, "web_search")) {
+		degrade_unknown(d, t, "tools.web_search",
+		    "type filters user_location search_context_size "
+		    "external_web_access");
+		return;
+	}
+	check_typed(d, t, type, where, tool_keys, NKEYS(tool_keys));
+	if (str_eq(type, "namespace")) {
+		members = json_get(t, "tools");
+		for (i = 0; i < json_len(members); i++)
+			check_tool(d, members->kids[i], "tools.namespace");
+	}
+}
+
+/*
+ * Records the nested members the conversion does not read, so that
+ * unknown fields are never swallowed silently.
+ */
+static void
+check_nested_fields(const struct json *req, struct degrade *d)
+{
+	const struct json *v;
+	size_t i;
+
+	v = json_get(req, "input");
+	for (i = 0; i < json_len(v); i++) {
+		const struct json *item = v->kids[i];
+		const char *type = json_get_str(item, "type");
+
+		if (type == NULL && json_get_str(item, "role") != NULL)
+			type = "message";
+		check_typed(d, item, type, "input", item_keys,
+		    NKEYS(item_keys));
+		if (str_eq(type, "message"))
+			check_parts(d, json_get(item, "content"));
+		else if (has_suffix(type, "_output"))
+			check_parts(d, json_get(item, "output"));
+	}
+	v = json_get(req, "tools");
+	for (i = 0; i < json_len(v); i++)
+		check_tool(d, v->kids[i], "tools");
+	degrade_unknown(d, json_get(req, "reasoning"), "reasoning",
+	    "effort summary generate_summary context mode");
+	degrade_unknown(d, json_get(req, "text"), "text", "format verbosity");
+	degrade_unknown(d, json_get(req, "tool_choice"), "tool_choice",
+	    "type name mode tools namespace");
 }
 
 /* Resolves item_reference items and normalizes input to an array. */
@@ -1953,6 +2221,9 @@ responses_convert_request(const struct json *req, const char *backend_model,
 	rc.d = d;
 	rc.leading = true;
 	if (!validate(&rc, req))
+		return NULL;
+	check_nested_fields(req, d);
+	if (d->rejected)
 		return NULL;
 	ctx->client_model = xstrdup(json_get_str(req, "model"));
 	ctx->stream = json_get_bool(req, "stream", false);

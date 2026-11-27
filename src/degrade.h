@@ -14,6 +14,7 @@
 #include <stdbool.h>
 
 #include "buf.h"
+#include "json.h"
 
 struct degrade {
 	struct buf dropped; /* comma-separated field names */
@@ -40,6 +41,12 @@ bool degrade_reject(struct degrade *d, const char *param, const char *fmt, ...)
 bool degrade_reject_code(struct degrade *d, int status, const char *code,
     const char *param, const char *fmt, ...)
     __attribute__((format(printf, 5, 6)));
+/*
+ * Records a DROP for every member of obj whose name is not among the
+ * space-separated names in known, as "where.name".
+ */
+void degrade_unknown(struct degrade *d, const struct json *obj,
+    const char *where, const char *known);
 /* Appends the x-translator-* response header lines to out. */
 void degrade_headers(const struct degrade *d, struct buf *out);
 

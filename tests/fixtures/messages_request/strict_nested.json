@@ -1,0 +1,28 @@
+{
+  "description": "Strict mode rejects an unknown nested field as well.",
+  "strict": true,
+  "request": {
+    "model": "claude-opus-5-5",
+    "max_tokens": 100,
+    "tools": [
+      {
+        "name": "get_weather",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "defer_loading": true
+      }
+    ],
+    "messages": [
+      {
+        "role": "user",
+        "content": "x"
+      }
+    ]
+  },
+  "expect_notes": {
+    "reject_param": "tools.defer_loading",
+    "reject_message": "tools.defer_loading is not supported in strict mode: unknown field"
+  }
+}

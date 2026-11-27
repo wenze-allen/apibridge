@@ -64,9 +64,12 @@ where the client speaks the OpenAI Responses API.
 direction has its own request converter and stream adapter.
 
 **Schema.** C has no SDK types, so each converter validates the fields
-it needs and checks the top-level fields against a list of known
-names. An unknown field is not swallowed: it is a DROP, recorded like
-any other.
+it needs and checks every object it reads against a list of the
+members it understands: the top level, messages and input items,
+content blocks and parts, tools (including namespace members),
+`thinking`, `reasoning`, `text`, and `tool_choice`. An unknown field is
+not swallowed: it is a DROP recorded under its path, such as
+`tools.defer_loading`, and in strict mode it is a REJECT.
 
 **Pure conversion.** The `*_request.c`, `*_response.c`, and
 `*_stream.c` modules take and return JSON trees and never perform I/O.
@@ -107,9 +110,17 @@ not a code change. See [configuration.md](configuration.md).
 4. A stream goes through `messages_stream`. The adapter allocates
    block indexes itself, keeps one block open at a time, serializes
    parallel tool calls, defers text that arrives while a tool block is
-   open, emulates stop sequences, and sends `ping` while the backend is
-   silent.
-5. A non-streaming Response goes through
+   open, and emulates stop sequences. As the design says, the backend
+   keeps generating after a stop sequence matches and those tokens are
+   billed; the rest of the output is suppressed and the stream runs to
+   its end so the final usage is accurate.
+5. While the backend is silent for `ping_interval_seconds`, the
+   handler keeps the client's connection alive: a `ping` event, or an
+   SSE comment before `message_start`. When that happens before the
+   backend's first byte, the 200 is already committed, so a backend
+   error that follows arrives as an `error` event in the stream rather
+   than as an HTTP status.
+6. A non-streaming Response goes through
    `messages_convert_response()`.
 
 Reasoning round trip: a Responses reasoning item becomes a thinking
@@ -125,15 +136,20 @@ prefix came from a real Claude and is dropped.
    system blocks of the conversation.
 2. `responses_convert_request()` resolves `item_reference` items,
    groups the flat items into alternating turns, places
-   mid-conversation system messages, repairs tool pairing, sanitizes
-   tool names, and maps the settings. The stored history goes in
-   first, unchanged, so the prefix sent to Anthropic stays stable.
+   mid-conversation system messages, repairs tool pairing, keeps the
+   kept thinking contiguous, sanitizes tool names, and maps the
+   settings. The stored history goes in first, unchanged, so the
+   prefix sent to Anthropic stays stable.
 3. The backend is called. On `pause_turn` the handler appends the
    assistant content so far and calls again, up to `pause_turn_limit`
    times, within the same client response.
 4. `responses_stream` emits `response.*` events numbered by
    `sequence_number` and accumulates the Response, plus the assistant
-   message in Anthropic form.
+   message in Anthropic form. With `tool_choice.allowed_tools`, it
+   flags a call to a tool outside the allowed set as
+   `tool_choice.allowed_tools.violation`. A silent backend gets
+   keep-alive comments, as in direction 1; once the response is
+   committed, a backend error arrives as `response.failed`.
 5. With `store` true (the Responses default), the handler writes the
    Response, the conversation's Responses items, and the Anthropic
    messages and system blocks to the store.
@@ -143,6 +159,16 @@ Reasoning round trip: a thinking block becomes a reasoning item whose
 redacted_thinking carries `{"data"}`. The carrier works with
 `store: false` as well, so stateless clients that resend history still
 round-trip.
+
+Preserved thinking: models that keep earlier thinking check that the
+prefix before each thinking block is unchanged. The conversion is
+deterministic for that reason, and kept thinking stays contiguous:
+when reasoning without the carrier is dropped where later thinking is
+kept, all thinking before that gap is dropped too, so only the newest
+run remains. With `prefix_mismatch_drop_block` in the capability
+table, the request sets
+`thinking.block_binding.prefix_mismatch_behavior: drop_block`, so the
+backend drops blocks that fail the check instead of returning 400.
 
 ## Deviations and extensions
 
@@ -177,16 +203,22 @@ round-trip.
 
 ### Where the implementation differs
 
-- **Stop sequences.** After a match the backend keeps generating;
-  later output is suppressed, and the stream runs to its end so that
-  the final usage is accurate. The client therefore waits for the rest
-  of the generation, which is billed.
 - **Several outputs for one call_id.** The design leaves this open.
   The first output pairs with the call; the others become plain user
   text.
-- **`allowed_tools`** keeps the full tool list, as the design says, but
-  the adapter does not check whether the model called a disallowed
-  tool.
+- **Stateless resend in direction 2.** Rebuilding Anthropic blocks
+  from resent Responses items cannot restore Anthropic web search
+  blocks or citations, so that part of the prefix differs from what
+  the model produced. A conversation continued with
+  `previous_response_id` reuses the stored blocks and is unaffected.
+- **Message item done events.** The design holds a message item's
+  `output_item.done` until the next non-text block; the adapter holds
+  it until a tool call or `message_delta`, so the phase is right when
+  a thinking block sits between text and a tool call.
+- **Annotations** are emitted at the end of their text block rather
+  than when the citation arrives, because the indexes need the text.
+  Web search citations become one `url_citation` spanning the cited
+  block, with code point indexes.
 - **Context management in direction 1.** `clear_thinking_*` keeps the
   thinking of the last `keep` assistant messages that have thinking
   (default 1). `clear_tool_uses_*` estimates the input size and, above
@@ -194,19 +226,29 @@ round-trip.
   but the last `keep` tool uses (default 3) with a placeholder. These
   are approximations of Anthropic's server-side behavior.
 - **`truncation: auto`** becomes compaction only when the capability
-  table gives an `auto_compact_threshold`; otherwise it is dropped.
+  table gives an `auto_compact_threshold`; otherwise it is dropped. The
+  design's alternative, dropping the oldest turns locally, is not
+  implemented.
 - **`pause_turn` limit.** When the continuation limit is reached, the
   response ends as `incomplete` with reason `max_output_tokens`, the
   nearest value OpenAI clients know.
-- **Web search citations** become one `url_citation` spanning the
-  cited text block, with code point indexes.
+- **`apply_patch`** calls are validated at the end (operation type,
+  path, diff), but an invalid one is only logged.
+- **Per-turn controls.** Claude Code's `per-turn-control` beta puts an
+  `output_config` on mid-conversation system messages; it is recorded
+  as a DROP (`messages.output_config`). Namespace descriptions are
+  dropped the same way; each member keeps its own description.
 - **Anthropic MCP tool records** (`mcp_tool_use`, `mcp_tool_result`)
   are kept in the stored Anthropic message but produce no Responses
   item.
 - **`item_reference`** resolves only against entries held in memory.
 - **`count_tokens`** uses the backend's `/responses/input_tokens`
   endpoint when the capability table enables it; otherwise it
-  estimates (see `tokens.c`).
+  estimates (see `tokens.c`) instead of running a tokenizer.
+- **Defaults.** The capability defaults assume a backend that accepts
+  forced tool use, and Messages backends get
+  `anthropic-version: 2023-06-01`. Models that reject forced tool use,
+  such as Opus 5.5 and Sonnet 5.5, need `supports_forced_tool: false`
+  in the configuration; the version is set per backend.
 - **Not implemented:** the CLIProxyAPI option that turns commentary
-  into thinking, and the prefix-check beta setting
-  `thinking.block_binding.prefix_mismatch_behavior`.
+  into thinking, which the design calls optional.

@@ -997,6 +997,23 @@ messages_stream_feed(struct messages_stream *s, const struct json *ev,
 }
 
 void
+messages_stream_fail(struct messages_stream *s, const char *type,
+    const char *message, struct buf *out)
+{
+	struct json *ev, *err;
+
+	if (s->terminated)
+		return;
+	ev = event_new("error");
+	err = json_set(ev, "error", json_new_object());
+	json_set_str(err, "type", type != NULL ? type : "api_error");
+	json_set_str(err, "message",
+	    message != NULL ? message : "the backend reported an error");
+	emit(out, ev);
+	s->terminated = true;
+}
+
+void
 messages_stream_finish(struct messages_stream *s, struct buf *out)
 {
 	if (s->terminated)

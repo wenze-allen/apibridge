@@ -10,9 +10,10 @@ the Anthropic Messages API, written in C. It works in both directions:
 
 Both directions handle streaming, tool calls, multi-turn reasoning,
 prompt caching, and usage accounting. Each conversion follows the
-field mappings and degradation rules in [docs/design.md](docs/design.md):
-what cannot be carried exactly is approximated, dropped, or rejected,
-and the response headers say which.
+field mappings and degradation rules in
+[docs/design.md](docs/design.md): what cannot be carried exactly is
+approximated, dropped, or rejected, and the response headers say
+which.
 
 ## Building
 

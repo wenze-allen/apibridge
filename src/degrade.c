@@ -123,6 +123,46 @@ degrade_reject_code(struct degrade *d, int status, const char *code,
 	return false;
 }
 
+static bool
+word_listed(const char *list, const char *word, size_t len)
+{
+	const char *p, *end;
+
+	p = list;
+	while (*p != '\0') {
+		while (*p == ' ')
+			p++;
+		end = p;
+		while (*end != '\0' && *end != ' ')
+			end++;
+		if ((size_t)(end - p) == len && memcmp(p, word, len) == 0)
+			return true;
+		p = end;
+	}
+	return false;
+}
+
+void
+degrade_unknown(struct degrade *d, const struct json *obj, const char *where,
+    const char *known)
+{
+	struct buf field = BUF_INIT;
+	size_t i;
+
+	if (!json_is(obj, JSON_OBJECT))
+		return;
+	for (i = 0; i < obj->nkids; i++) {
+		const struct json *m = obj->kids[i];
+
+		if (word_listed(known, m->key, m->key_len))
+			continue;
+		buf_reset(&field);
+		buf_addf(&field, "%s.%s", where, m->key);
+		degrade_drop(d, buf_str(&field), "unknown field");
+	}
+	buf_free(&field);
+}
+
 void
 degrade_headers(const struct degrade *d, struct buf *out)
 {

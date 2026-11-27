@@ -99,8 +99,8 @@ on_tick(void *arg)
 {
 	struct stream_state *st = arg;
 
-	if (st->started && st->ping_ms > 0 &&
-	    mono_ms() - st->last_write >= st->ping_ms) {
+	/* While the backend is silent, keep the connection alive. */
+	if (st->ping_ms > 0 && mono_ms() - st->last_write >= st->ping_ms) {
 		responses_stream_keepalive(&st->out);
 		flush(st);
 	}
@@ -127,6 +127,33 @@ backend_error(struct http_conn *c, const struct upstream_response *resp)
 	    resp->body.len, &status);
 	http_respond_json(c, status, NULL, e);
 	json_free(e);
+}
+
+/* Maps a failed backend call to a Responses error code and message. */
+static const char *
+failure_code(const struct upstream_response *resp, char *msg, size_t len)
+{
+	struct json *parsed;
+	const char *type, *m;
+	const char *code;
+
+	if (resp->status == 0) {
+		snprintf(msg, len, "%s", resp->error);
+		return "server_error";
+	}
+	parsed = json_parse(buf_str(&resp->body), resp->body.len, NULL, 0);
+	type = json_get_str(json_get(parsed, "error"), "type");
+	m = json_get_str(json_get(parsed, "error"), "message");
+	snprintf(msg, len, "%s",
+	    m != NULL ? m : "the backend returned an error");
+	if (resp->status == 429 || str_eq(type, "rate_limit_error"))
+		code = "rate_limit_exceeded";
+	else if (resp->status == 400 || str_eq(type, "invalid_request_error"))
+		code = "invalid_prompt";
+	else
+		code = "server_error";
+	json_free(parsed);
+	return code;
 }
 
 static void
@@ -203,6 +230,7 @@ run_stream(struct turn *t)
 	struct upstream_response resp;
 	struct stream_state st;
 	const struct json *content;
+	const char *code;
 	int continuations;
 	char msg[320];
 
@@ -222,11 +250,12 @@ run_stream(struct turn *t)
 				upstream_response_free(&resp);
 				goto out;
 			}
-			snprintf(msg, sizeof(msg), "backend error: %s",
-			    resp.status == 0 ? resp.error :
-					       buf_str(&resp.body));
-			responses_stream_fail(st.adapter, "server_error", msg,
-			    &st.out);
+			/*
+			 * The response is already streaming, from an earlier
+			 * call or a keep-alive, so the error goes into it.
+			 */
+			code = failure_code(&resp, msg, sizeof(msg));
+			responses_stream_fail(st.adapter, code, msg, &st.out);
 			upstream_response_free(&resp);
 			break;
 		}

@@ -11,6 +11,7 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "check.h"
@@ -35,6 +36,15 @@ struct reply {
 
 static struct mock mock;
 static int bridge_port;
+
+/* Longer than the bridge's 1-second ping interval in this test. */
+static void
+slow_backend(void)
+{
+	struct timespec ts = { 2, 300000000 };
+
+	nanosleep(&ts, NULL);
+}
 
 static void
 mock_record(const struct json *body)
@@ -133,7 +143,9 @@ mock_responses(struct http_conn *c, const struct json *body)
 {
 	const char *model = json_get_str(body, "model");
 
-	if (str_eq(model, "claude-429")) {
+	if (str_eq(model, "claude-slow-429"))
+		slow_backend();
+	if (str_eq(model, "claude-429") || str_eq(model, "claude-slow-429")) {
 		const char *e = "{\"error\":{\"message\":\"slow down\","
 				"\"type\":\"requests\","
 				"\"code\":\"rate_limit_exceeded\"}}";
@@ -208,6 +220,8 @@ mock_messages(struct http_conn *c, const struct json *body)
 		http_respond(c, 529, "application/json", NULL, e, strlen(e));
 		return;
 	}
+	if (str_eq(model, "gpt-slow"))
+		slow_backend();
 	text = "Hello";
 	stop = "end_turn";
 	if (str_eq(model, "gpt-pause") && !ends_with_assistant(body)) {
@@ -623,6 +637,60 @@ test_http(void)
 	buf_free(&out);
 }
 
+/*
+ * A backend silent past the ping interval: the bridge commits the
+ * stream and keeps it alive, and a later error goes into the stream.
+ */
+static void
+test_keepalive(CURL *h)
+{
+	struct json *events;
+	struct reply rep;
+	long long seq, prev;
+	size_t i;
+
+	request(h, "POST", "/v1/messages",
+	    "{\"model\":\"claude-slow-429\",\"max_tokens\":10,\"stream\":"
+	    "true,\"messages\":[{\"role\":\"user\",\"content\":\"x\"}]}",
+	    NULL, &rep);
+	CHECK(rep.status == 200);
+	events = sse_to_json(buf_str(&rep.body), rep.body.len);
+	check_str(json_get_str(json_at(events, 0), "event"), "comment",
+	    "keep-alive before the first byte");
+	check_str(json_get_str(json_at(events, json_len(events) - 1), "event"),
+	    "error", "in-stream error");
+	check_str(json_get_str(json_get(json_get(json_at(events,
+						     json_len(events) - 1),
+					    "data"),
+				   "error"),
+		      "type"),
+	    "rate_limit_error", "mapped error type");
+	json_free(events);
+	reply_free(&rep);
+
+	request(h, "POST", "/v1/responses",
+	    "{\"model\":\"gpt-slow\",\"input\":\"x\",\"stream\":true}", NULL,
+	    &rep);
+	CHECK(rep.status == 200);
+	events = sse_to_json(buf_str(&rep.body), rep.body.len);
+	check_str(json_get_str(json_at(events, 0), "event"), "comment",
+	    "responses keep-alive");
+	check_str(json_get_str(json_at(events, json_len(events) - 1), "event"),
+	    "response.completed", "slow stream completes");
+	prev = -1;
+	for (i = 0; i < json_len(events); i++) {
+		if (json_is_str(json_get(json_at(events, i), "event"),
+			"comment"))
+			continue;
+		json_get_int(json_get(json_at(events, i), "data"),
+		    "sequence_number", &seq);
+		CHECK(seq == prev + 1);
+		prev = seq;
+	}
+	json_free(events);
+	reply_free(&rep);
+}
+
 static void
 test_client_keys(CURL *h, struct config *cfg)
 {
@@ -687,7 +755,8 @@ main(void)
 	if ((mock_port = start(&mock_srv, mock_handle, NULL, &mock_tid)) < 0)
 		return 1;
 	buf_addf(&text,
-	    "{\"pause_turn_limit\":3,\"backends\":{"
+	    "{\"pause_turn_limit\":3,\"ping_interval_seconds\":1,"
+	    "\"backends\":{"
 	    "\"mr\":{\"protocol\":\"responses\",\"base_url\":"
 	    "\"http://127.0.0.1:%d/v1\"},"
 	    "\"mm\":{\"protocol\":\"messages\",\"base_url\":"
@@ -709,6 +778,7 @@ main(void)
 	h = curl_easy_init();
 	test_messages(h);
 	test_responses(h);
+	test_keepalive(h);
 	test_client_keys(h, &cfg);
 	curl_easy_cleanup(h);
 	test_http();

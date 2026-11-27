@@ -46,6 +46,7 @@ struct responses_ctx {
 	struct json *echo;	   /* request settings echoed in the Response */
 	struct json *input_items;  /* this turn's input as an item array */
 	struct json *system_items; /* leading system text, for the store */
+	struct json *allowed_tools; /* backend names, or NULL for all */
 	long long created_at;
 	bool summarized;
 	bool stream;
@@ -54,6 +55,9 @@ struct responses_ctx {
 
 void responses_ctx_free(struct responses_ctx *ctx);
 enum tool_kind responses_tool_kind(const struct responses_ctx *ctx,
+    const char *backend_name);
+/* False when tool_choice.allowed_tools excludes the backend name. */
+bool responses_tool_allowed(const struct responses_ctx *ctx,
     const char *backend_name);
 /* The declared tool behind a backend name, or NULL. */
 const struct tool_kind_entry *

@@ -1,0 +1,2826 @@
+{
+  "description": "DeepSeek Anthropic SSE recorded for the first turn of the Codex run (thinking, then a tool call); fed through the SSE parser in 7-byte pieces.",
+  "caps": {
+    "effort_levels": ["none","low","high","max"],
+    "supports_sampling": true,
+    "supports_web_search": false
+  },
+  "model": "deepseek-v4-pro",
+  "request": {
+    "model": "gpt-5.6",
+    "stream": true,
+    "input": [
+      {
+        "type": "message",
+        "id": "msg_42bb1ebe-315d-5330-a0b2-645424a5d194",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "[recorded text, 16979 chars]"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "id": "msg_01a21cb8-c898-7701-937d-06b57abbb6fb",
+        "role": "developer",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "[recorded text, 2121 chars]"
+          },
+          {
+            "type": "input_text",
+            "text": "[recorded text, 341 chars]"
+          },
+          {
+            "type": "input_text",
+            "text": "[recorded text, 786 chars]"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "id": "msg_01a21cb8-c898-7701-937d-06cf5f3fcbb7",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "[recorded text, 425 chars]"
+          }
+        ]
+      },
+      {
+        "type": "message",
+        "id": "msg_01a21cb8-c8a3-7471-9aae-103dbdfb6d24",
+        "role": "user",
+        "content": [
+          {
+            "type": "input_text",
+            "text": "Use a shell command to read note.txt, then tell me the secret word. Reply with just the word."
+          }
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "name": "exec_command",
+        "description": "Runs a command in a PTY, returning output or a session ID for ongoing interaction.",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "cmd": {
+              "type": "string",
+              "description": "Shell command to execute."
+            },
+            "justification": {
+              "type": "string",
+              "description": "User-facing approval question for `require_escalated`; omit otherwise."
+            },
+            "login": {
+              "type": "boolean",
+              "description": "Request login-shell startup. Omit to inherit."
+            },
+            "max_output_tokens": {
+              "type": "number",
+              "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+            },
+            "prefix_rule": {
+              "type": "array",
+              "description": "Reusable approval prefix for `cmd`, only with `sandbox_permissions: \"require_escalated\"`; for example [\"git\", \"pull\"].",
+              "items": {
+                "type": "string"
+              }
+            },
+            "sandbox_permissions": {
+              "type": "string",
+              "description": "Per-command sandbox override. Defaults to `use_default`; use `require_escalated` for unsandboxed execution.",
+              "enum": ["use_default","require_escalated"]
+            },
+            "shell": {
+              "type": "string",
+              "description": "Shell binary to launch. Defaults to the user's default shell."
+            },
+            "tty": {
+              "type": "boolean",
+              "description": "True allocates a PTY for the command; false or omitted uses plain pipes."
+            },
+            "workdir": {
+              "type": "string",
+              "description": "Working directory for the command. Defaults to the turn cwd."
+            },
+            "yield_time_ms": {
+              "type": "number",
+              "description": "Wait before yielding output. Defaults to 10000 ms; effective range is 250-30000 ms."
+            }
+          },
+          "required": ["cmd"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "write_stdin",
+        "description": "Writes characters to an existing unified exec session and returns recent output.",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "chars": {
+              "type": "string",
+              "description": "Bytes to write to stdin. Defaults to empty, which polls without writing."
+            },
+            "max_output_tokens": {
+              "type": "number",
+              "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+            },
+            "session_id": {
+              "type": "number",
+              "description": "Identifier of the running unified exec session."
+            },
+            "yield_time_ms": {
+              "type": "number",
+              "description": "Wait before yielding output. Non-empty writes default to 250 ms and cap at 30000 ms; empty polls wait 5000-300000 ms by default."
+            }
+          },
+          "required": ["session_id"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "list_mcp_resources",
+        "description": "[recorded text, 238 chars]",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "description": "Opaque cursor from a previous list_mcp_resources call; omit for the first page."
+            },
+            "server": {
+              "type": "string",
+              "description": "MCP server name. Omit to list resources from every configured server."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "list_mcp_resource_templates",
+        "description": "[recorded text, 300 chars]",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "cursor": {
+              "type": "string",
+              "description": "Opaque cursor from a previous list_mcp_resource_templates call; omit for the first page."
+            },
+            "server": {
+              "type": "string",
+              "description": "MCP server name. Omit to list resource templates from every configured server."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "read_mcp_resource",
+        "description": "Read a specific resource from an MCP server given the server name and resource URI.",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "server": {
+              "type": "string",
+              "description": "MCP server name exactly as configured. Must match the 'server' field returned by list_mcp_resources."
+            },
+            "uri": {
+              "type": "string",
+              "description": "Resource URI to read. Must be one of the URIs returned by list_mcp_resources."
+            }
+          },
+          "required": ["server","uri"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "request_user_input",
+        "description": "Request user input for one to three short questions and wait for the response. This tool is only available in Plan mode.",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "questions": {
+              "type": "array",
+              "description": "Questions to show the user. Prefer 1 and do not exceed 3",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "header": {
+                    "type": "string",
+                    "description": "Short header label shown in the UI (12 or fewer chars)."
+                  },
+                  "id": {
+                    "type": "string",
+                    "description": "Stable identifier for mapping answers (snake_case)."
+                  },
+                  "options": {
+                    "type": "array",
+                    "description": "[recorded text, 224 chars]",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "description": {
+                          "type": "string",
+                          "description": "One short sentence explaining impact/tradeoff if selected."
+                        },
+                        "label": {
+                          "type": "string",
+                          "description": "User-facing label (1-5 words)."
+                        }
+                      },
+                      "required": ["label","description"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "question": {
+                    "type": "string",
+                    "description": "Single-sentence prompt shown to the user."
+                  }
+                },
+                "required": ["id","header","question","options"],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": ["questions"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "request_plugin_install",
+        "description": "[recorded text, 625 chars]",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "plugin_id": {
+              "type": "string",
+              "description": "The parenthesized plugin ID from the `<recommended_plugins>` list."
+            },
+            "suggest_reason": {
+              "type": "string",
+              "description": "Concise one-line user-facing reason why this plugin can help with the current request."
+            }
+          },
+          "required": ["plugin_id","suggest_reason"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "view_image",
+        "description": "View a local image file from the filesystem when visual inspection is needed. Use this for images already available on disk.",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Local filesystem path to an image file."
+            }
+          },
+          "required": ["path"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "namespace",
+        "name": "multi_agent_v1",
+        "description": "Tools for spawning and managing sub-agents.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "close_agent",
+            "description": "[recorded text, 298 chars]",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "description": "Agent id to close (from spawn_agent)."
+                }
+              },
+              "required": ["target"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "resume_agent",
+            "description": "Resume a previously closed agent by id so it can receive send_input and wait_agent calls.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Agent id to resume."
+                }
+              },
+              "required": ["id"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "send_input",
+            "description": "[recorded text, 215 chars]",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "interrupt": {
+                  "type": "boolean",
+                  "description": "True interrupts the current task and handles this message immediately; false or omitted queues it."
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "audio_url": {
+                        "type": "string",
+                        "description": "Audio data URL when type is audio."
+                      },
+                      "image_url": {
+                        "type": "string",
+                        "description": "Image URL when type is image."
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Display name when type is skill or mention."
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Text content when type is text."
+                      },
+                      "type": {
+                        "type": "string",
+                        "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Legacy plain-text message to send to the agent. Use either message or items."
+                },
+                "target": {
+                  "type": "string",
+                  "description": "Agent id to message (from spawn_agent)."
+                }
+              },
+              "required": ["target"],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "spawn_agent",
+            "description": "[recorded text, 5989 chars]",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "fork_context": {
+                  "type": "boolean",
+                  "description": "True forks the current thread history into the new agent; false or omitted starts with only the initial prompt."
+                },
+                "items": {
+                  "type": "array",
+                  "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "audio_url": {
+                        "type": "string",
+                        "description": "Audio data URL when type is audio."
+                      },
+                      "image_url": {
+                        "type": "string",
+                        "description": "Image URL when type is image."
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Display name when type is skill or mention."
+                      },
+                      "path": {
+                        "type": "string",
+                        "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Text content when type is text."
+                      },
+                      "type": {
+                        "type": "string",
+                        "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Initial plain-text task for the new agent. Use either message or items."
+                },
+                "model": {
+                  "type": "string",
+                  "description": "Model override for the new agent. Omit unless an explicit override is needed."
+                },
+                "reasoning_effort": {
+                  "type": "string",
+                  "description": "Reasoning effort override for the new agent. Omit to inherit the parent effort."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "wait_agent",
+            "description": "[recorded text, 252 chars]",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "targets": {
+                  "type": "array",
+                  "description": "Agent ids to wait on. Pass multiple ids to wait for whichever finishes first.",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "timeout_ms": {
+                  "type": "number",
+                  "description": "Timeout in milliseconds. Defaults to 30000, min 10000, max 3600000. Prefer longer waits (minutes) to avoid busy polling."
+                }
+              },
+              "required": ["targets"],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      {
+        "type": "function",
+        "name": "get_goal",
+        "description": "Get the current goal for this thread, including status, budgets, token and elapsed-time usage, and remaining token budget.",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "create_goal",
+        "description": "[recorded text, 265 chars]",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "objective": {
+              "type": "string",
+              "description": "Required. The concrete objective to start pursuing. This starts a new active goal when no goal exists or replaces the current goal when it is complete."
+            },
+            "token_budget": {
+              "type": "integer",
+              "description": "Positive token budget for the new goal. Omit unless explicitly requested."
+            }
+          },
+          "required": ["objective"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "function",
+        "name": "update_goal",
+        "description": "[recorded text, 1541 chars]",
+        "strict": false,
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "description": "[recorded text, 370 chars]",
+              "enum": ["complete","blocked","paused"]
+            }
+          },
+          "required": ["status"],
+          "additionalProperties": false
+        }
+      },
+      {
+        "type": "web_search",
+        "external_web_access": false
+      }
+    ],
+    "tool_choice": "auto",
+    "parallel_tool_calls": true,
+    "reasoning": {
+      "effort": "xhigh",
+      "summary": "auto"
+    },
+    "store": false,
+    "include": ["reasoning.encrypted_content"],
+    "prompt_cache_key": "recorded-cache-key",
+    "client_metadata": {
+      "root_turn_id": "recorded",
+      "x-codex-turn-metadata": "recorded",
+      "session_id": "recorded",
+      "x-codex-installation-id": "recorded",
+      "x-codex-window-id": "recorded",
+      "turn_id": "recorded",
+      "thread_id": "recorded"
+    }
+  },
+  "sse": "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"eafe9796-66b1-4d4b-9a41-dc32ae534628\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"deepseek-v4-pro\",\"content\":[],\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":43,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":102016,\"output_tokens\":0,\"service_tier\":\"standard\"}}}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}}\n\nevent: ping\ndata: {\"type\":\"ping\"}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"The\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" user\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" wants\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" me\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" to\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" read\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" note\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\".txt\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" using\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" a\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" shell\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" command\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\",\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" then\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" tell\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" them\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" the\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" secret\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" word\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\".\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" The\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" files\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ystem\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" is\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" read\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"-only\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\",\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" but\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" reading\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" is\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" allowed\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\".\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" Let\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" me\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" check\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" the\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" file\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\".\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"eafe9796-66b1-4d4b-9a41-dc32ae534628\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\nevent: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"tool_use\",\"id\":\"call_00_WGRlCXF2QnDv7f1gz03u2301\",\"name\":\"exec_command\",\"input\":{}}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"{\\\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"cmd\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\\\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\": \\\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"cat\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\" note\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\".txt\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\\\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_delta\",\"partial_json\":\"}\"}}\n\nevent: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":1}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop_sequence\":null},\"usage\":{\"input_tokens\":43,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":102016,\"output_tokens\":84,\"service_tier\":\"standard\",\"output_tokens_details\":{\"thinking_tokens\":38}}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n",
+  "expect": [
+    {
+      "event": "response.created",
+      "data": {
+        "type": "response.created",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": "recorded-cache-key",
+          "reasoning": {
+            "effort": "xhigh",
+            "summary": "auto"
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": false,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "function",
+              "name": "exec_command",
+              "description": "Runs a command in a PTY, returning output or a session ID for ongoing interaction.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cmd": {
+                    "type": "string",
+                    "description": "Shell command to execute."
+                  },
+                  "justification": {
+                    "type": "string",
+                    "description": "User-facing approval question for `require_escalated`; omit otherwise."
+                  },
+                  "login": {
+                    "type": "boolean",
+                    "description": "Request login-shell startup. Omit to inherit."
+                  },
+                  "max_output_tokens": {
+                    "type": "number",
+                    "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+                  },
+                  "prefix_rule": {
+                    "type": "array",
+                    "description": "Reusable approval prefix for `cmd`, only with `sandbox_permissions: \"require_escalated\"`; for example [\"git\", \"pull\"].",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sandbox_permissions": {
+                    "type": "string",
+                    "description": "Per-command sandbox override. Defaults to `use_default`; use `require_escalated` for unsandboxed execution.",
+                    "enum": ["use_default","require_escalated"]
+                  },
+                  "shell": {
+                    "type": "string",
+                    "description": "Shell binary to launch. Defaults to the user's default shell."
+                  },
+                  "tty": {
+                    "type": "boolean",
+                    "description": "True allocates a PTY for the command; false or omitted uses plain pipes."
+                  },
+                  "workdir": {
+                    "type": "string",
+                    "description": "Working directory for the command. Defaults to the turn cwd."
+                  },
+                  "yield_time_ms": {
+                    "type": "number",
+                    "description": "Wait before yielding output. Defaults to 10000 ms; effective range is 250-30000 ms."
+                  }
+                },
+                "required": ["cmd"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "write_stdin",
+              "description": "Writes characters to an existing unified exec session and returns recent output.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "string",
+                    "description": "Bytes to write to stdin. Defaults to empty, which polls without writing."
+                  },
+                  "max_output_tokens": {
+                    "type": "number",
+                    "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+                  },
+                  "session_id": {
+                    "type": "number",
+                    "description": "Identifier of the running unified exec session."
+                  },
+                  "yield_time_ms": {
+                    "type": "number",
+                    "description": "Wait before yielding output. Non-empty writes default to 250 ms and cap at 30000 ms; empty polls wait 5000-300000 ms by default."
+                  }
+                },
+                "required": ["session_id"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "list_mcp_resources",
+              "description": "[recorded text, 238 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque cursor from a previous list_mcp_resources call; omit for the first page."
+                  },
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name. Omit to list resources from every configured server."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "list_mcp_resource_templates",
+              "description": "[recorded text, 300 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque cursor from a previous list_mcp_resource_templates call; omit for the first page."
+                  },
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name. Omit to list resource templates from every configured server."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "read_mcp_resource",
+              "description": "Read a specific resource from an MCP server given the server name and resource URI.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name exactly as configured. Must match the 'server' field returned by list_mcp_resources."
+                  },
+                  "uri": {
+                    "type": "string",
+                    "description": "Resource URI to read. Must be one of the URIs returned by list_mcp_resources."
+                  }
+                },
+                "required": ["server","uri"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "request_user_input",
+              "description": "Request user input for one to three short questions and wait for the response. This tool is only available in Plan mode.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "questions": {
+                    "type": "array",
+                    "description": "Questions to show the user. Prefer 1 and do not exceed 3",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "header": {
+                          "type": "string",
+                          "description": "Short header label shown in the UI (12 or fewer chars)."
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "Stable identifier for mapping answers (snake_case)."
+                        },
+                        "options": {
+                          "type": "array",
+                          "description": "[recorded text, 224 chars]",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "description": {
+                                "type": "string",
+                                "description": "One short sentence explaining impact/tradeoff if selected."
+                              },
+                              "label": {
+                                "type": "string",
+                                "description": "User-facing label (1-5 words)."
+                              }
+                            },
+                            "required": ["label","description"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "question": {
+                          "type": "string",
+                          "description": "Single-sentence prompt shown to the user."
+                        }
+                      },
+                      "required": ["id","header","question","options"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["questions"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "request_plugin_install",
+              "description": "[recorded text, 625 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "plugin_id": {
+                    "type": "string",
+                    "description": "The parenthesized plugin ID from the `<recommended_plugins>` list."
+                  },
+                  "suggest_reason": {
+                    "type": "string",
+                    "description": "Concise one-line user-facing reason why this plugin can help with the current request."
+                  }
+                },
+                "required": ["plugin_id","suggest_reason"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "view_image",
+              "description": "View a local image file from the filesystem when visual inspection is needed. Use this for images already available on disk.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Local filesystem path to an image file."
+                  }
+                },
+                "required": ["path"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "namespace",
+              "name": "multi_agent_v1",
+              "description": "Tools for spawning and managing sub-agents.",
+              "tools": [
+                {
+                  "type": "function",
+                  "name": "close_agent",
+                  "description": "[recorded text, 298 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "target": {
+                        "type": "string",
+                        "description": "Agent id to close (from spawn_agent)."
+                      }
+                    },
+                    "required": ["target"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "resume_agent",
+                  "description": "Resume a previously closed agent by id so it can receive send_input and wait_agent calls.",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Agent id to resume."
+                      }
+                    },
+                    "required": ["id"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "send_input",
+                  "description": "[recorded text, 215 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "interrupt": {
+                        "type": "boolean",
+                        "description": "True interrupts the current task and handles this message immediately; false or omitted queues it."
+                      },
+                      "items": {
+                        "type": "array",
+                        "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "audio_url": {
+                              "type": "string",
+                              "description": "Audio data URL when type is audio."
+                            },
+                            "image_url": {
+                              "type": "string",
+                              "description": "Image URL when type is image."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Display name when type is skill or mention."
+                            },
+                            "path": {
+                              "type": "string",
+                              "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                            },
+                            "text": {
+                              "type": "string",
+                              "description": "Text content when type is text."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Legacy plain-text message to send to the agent. Use either message or items."
+                      },
+                      "target": {
+                        "type": "string",
+                        "description": "Agent id to message (from spawn_agent)."
+                      }
+                    },
+                    "required": ["target"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "spawn_agent",
+                  "description": "[recorded text, 5989 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "fork_context": {
+                        "type": "boolean",
+                        "description": "True forks the current thread history into the new agent; false or omitted starts with only the initial prompt."
+                      },
+                      "items": {
+                        "type": "array",
+                        "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "audio_url": {
+                              "type": "string",
+                              "description": "Audio data URL when type is audio."
+                            },
+                            "image_url": {
+                              "type": "string",
+                              "description": "Image URL when type is image."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Display name when type is skill or mention."
+                            },
+                            "path": {
+                              "type": "string",
+                              "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                            },
+                            "text": {
+                              "type": "string",
+                              "description": "Text content when type is text."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Initial plain-text task for the new agent. Use either message or items."
+                      },
+                      "model": {
+                        "type": "string",
+                        "description": "Model override for the new agent. Omit unless an explicit override is needed."
+                      },
+                      "reasoning_effort": {
+                        "type": "string",
+                        "description": "Reasoning effort override for the new agent. Omit to inherit the parent effort."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "wait_agent",
+                  "description": "[recorded text, 252 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "targets": {
+                        "type": "array",
+                        "description": "Agent ids to wait on. Pass multiple ids to wait for whichever finishes first.",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "timeout_ms": {
+                        "type": "number",
+                        "description": "Timeout in milliseconds. Defaults to 30000, min 10000, max 3600000. Prefer longer waits (minutes) to avoid busy polling."
+                      }
+                    },
+                    "required": ["targets"],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            },
+            {
+              "type": "function",
+              "name": "get_goal",
+              "description": "Get the current goal for this thread, including status, budgets, token and elapsed-time usage, and remaining token budget.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "create_goal",
+              "description": "[recorded text, 265 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "objective": {
+                    "type": "string",
+                    "description": "Required. The concrete objective to start pursuing. This starts a new active goal when no goal exists or replaces the current goal when it is complete."
+                  },
+                  "token_budget": {
+                    "type": "integer",
+                    "description": "Positive token budget for the new goal. Omit unless explicitly requested."
+                  }
+                },
+                "required": ["objective"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "update_goal",
+              "description": "[recorded text, 1541 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "[recorded text, 370 chars]",
+                    "enum": ["complete","blocked","paused"]
+                  }
+                },
+                "required": ["status"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "web_search",
+              "external_web_access": false
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 0
+      }
+    },
+    {
+      "event": "response.in_progress",
+      "data": {
+        "type": "response.in_progress",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "in_progress",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": "recorded-cache-key",
+          "reasoning": {
+            "effort": "xhigh",
+            "summary": "auto"
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": false,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "function",
+              "name": "exec_command",
+              "description": "Runs a command in a PTY, returning output or a session ID for ongoing interaction.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cmd": {
+                    "type": "string",
+                    "description": "Shell command to execute."
+                  },
+                  "justification": {
+                    "type": "string",
+                    "description": "User-facing approval question for `require_escalated`; omit otherwise."
+                  },
+                  "login": {
+                    "type": "boolean",
+                    "description": "Request login-shell startup. Omit to inherit."
+                  },
+                  "max_output_tokens": {
+                    "type": "number",
+                    "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+                  },
+                  "prefix_rule": {
+                    "type": "array",
+                    "description": "Reusable approval prefix for `cmd`, only with `sandbox_permissions: \"require_escalated\"`; for example [\"git\", \"pull\"].",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sandbox_permissions": {
+                    "type": "string",
+                    "description": "Per-command sandbox override. Defaults to `use_default`; use `require_escalated` for unsandboxed execution.",
+                    "enum": ["use_default","require_escalated"]
+                  },
+                  "shell": {
+                    "type": "string",
+                    "description": "Shell binary to launch. Defaults to the user's default shell."
+                  },
+                  "tty": {
+                    "type": "boolean",
+                    "description": "True allocates a PTY for the command; false or omitted uses plain pipes."
+                  },
+                  "workdir": {
+                    "type": "string",
+                    "description": "Working directory for the command. Defaults to the turn cwd."
+                  },
+                  "yield_time_ms": {
+                    "type": "number",
+                    "description": "Wait before yielding output. Defaults to 10000 ms; effective range is 250-30000 ms."
+                  }
+                },
+                "required": ["cmd"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "write_stdin",
+              "description": "Writes characters to an existing unified exec session and returns recent output.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "string",
+                    "description": "Bytes to write to stdin. Defaults to empty, which polls without writing."
+                  },
+                  "max_output_tokens": {
+                    "type": "number",
+                    "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+                  },
+                  "session_id": {
+                    "type": "number",
+                    "description": "Identifier of the running unified exec session."
+                  },
+                  "yield_time_ms": {
+                    "type": "number",
+                    "description": "Wait before yielding output. Non-empty writes default to 250 ms and cap at 30000 ms; empty polls wait 5000-300000 ms by default."
+                  }
+                },
+                "required": ["session_id"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "list_mcp_resources",
+              "description": "[recorded text, 238 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque cursor from a previous list_mcp_resources call; omit for the first page."
+                  },
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name. Omit to list resources from every configured server."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "list_mcp_resource_templates",
+              "description": "[recorded text, 300 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque cursor from a previous list_mcp_resource_templates call; omit for the first page."
+                  },
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name. Omit to list resource templates from every configured server."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "read_mcp_resource",
+              "description": "Read a specific resource from an MCP server given the server name and resource URI.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name exactly as configured. Must match the 'server' field returned by list_mcp_resources."
+                  },
+                  "uri": {
+                    "type": "string",
+                    "description": "Resource URI to read. Must be one of the URIs returned by list_mcp_resources."
+                  }
+                },
+                "required": ["server","uri"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "request_user_input",
+              "description": "Request user input for one to three short questions and wait for the response. This tool is only available in Plan mode.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "questions": {
+                    "type": "array",
+                    "description": "Questions to show the user. Prefer 1 and do not exceed 3",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "header": {
+                          "type": "string",
+                          "description": "Short header label shown in the UI (12 or fewer chars)."
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "Stable identifier for mapping answers (snake_case)."
+                        },
+                        "options": {
+                          "type": "array",
+                          "description": "[recorded text, 224 chars]",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "description": {
+                                "type": "string",
+                                "description": "One short sentence explaining impact/tradeoff if selected."
+                              },
+                              "label": {
+                                "type": "string",
+                                "description": "User-facing label (1-5 words)."
+                              }
+                            },
+                            "required": ["label","description"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "question": {
+                          "type": "string",
+                          "description": "Single-sentence prompt shown to the user."
+                        }
+                      },
+                      "required": ["id","header","question","options"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["questions"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "request_plugin_install",
+              "description": "[recorded text, 625 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "plugin_id": {
+                    "type": "string",
+                    "description": "The parenthesized plugin ID from the `<recommended_plugins>` list."
+                  },
+                  "suggest_reason": {
+                    "type": "string",
+                    "description": "Concise one-line user-facing reason why this plugin can help with the current request."
+                  }
+                },
+                "required": ["plugin_id","suggest_reason"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "view_image",
+              "description": "View a local image file from the filesystem when visual inspection is needed. Use this for images already available on disk.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Local filesystem path to an image file."
+                  }
+                },
+                "required": ["path"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "namespace",
+              "name": "multi_agent_v1",
+              "description": "Tools for spawning and managing sub-agents.",
+              "tools": [
+                {
+                  "type": "function",
+                  "name": "close_agent",
+                  "description": "[recorded text, 298 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "target": {
+                        "type": "string",
+                        "description": "Agent id to close (from spawn_agent)."
+                      }
+                    },
+                    "required": ["target"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "resume_agent",
+                  "description": "Resume a previously closed agent by id so it can receive send_input and wait_agent calls.",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Agent id to resume."
+                      }
+                    },
+                    "required": ["id"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "send_input",
+                  "description": "[recorded text, 215 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "interrupt": {
+                        "type": "boolean",
+                        "description": "True interrupts the current task and handles this message immediately; false or omitted queues it."
+                      },
+                      "items": {
+                        "type": "array",
+                        "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "audio_url": {
+                              "type": "string",
+                              "description": "Audio data URL when type is audio."
+                            },
+                            "image_url": {
+                              "type": "string",
+                              "description": "Image URL when type is image."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Display name when type is skill or mention."
+                            },
+                            "path": {
+                              "type": "string",
+                              "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                            },
+                            "text": {
+                              "type": "string",
+                              "description": "Text content when type is text."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Legacy plain-text message to send to the agent. Use either message or items."
+                      },
+                      "target": {
+                        "type": "string",
+                        "description": "Agent id to message (from spawn_agent)."
+                      }
+                    },
+                    "required": ["target"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "spawn_agent",
+                  "description": "[recorded text, 5989 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "fork_context": {
+                        "type": "boolean",
+                        "description": "True forks the current thread history into the new agent; false or omitted starts with only the initial prompt."
+                      },
+                      "items": {
+                        "type": "array",
+                        "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "audio_url": {
+                              "type": "string",
+                              "description": "Audio data URL when type is audio."
+                            },
+                            "image_url": {
+                              "type": "string",
+                              "description": "Image URL when type is image."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Display name when type is skill or mention."
+                            },
+                            "path": {
+                              "type": "string",
+                              "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                            },
+                            "text": {
+                              "type": "string",
+                              "description": "Text content when type is text."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Initial plain-text task for the new agent. Use either message or items."
+                      },
+                      "model": {
+                        "type": "string",
+                        "description": "Model override for the new agent. Omit unless an explicit override is needed."
+                      },
+                      "reasoning_effort": {
+                        "type": "string",
+                        "description": "Reasoning effort override for the new agent. Omit to inherit the parent effort."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "wait_agent",
+                  "description": "[recorded text, 252 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "targets": {
+                        "type": "array",
+                        "description": "Agent ids to wait on. Pass multiple ids to wait for whichever finishes first.",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "timeout_ms": {
+                        "type": "number",
+                        "description": "Timeout in milliseconds. Defaults to 30000, min 10000, max 3600000. Prefer longer waits (minutes) to avoid busy polling."
+                      }
+                    },
+                    "required": ["targets"],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            },
+            {
+              "type": "function",
+              "name": "get_goal",
+              "description": "Get the current goal for this thread, including status, budgets, token and elapsed-time usage, and remaining token budget.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "create_goal",
+              "description": "[recorded text, 265 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "objective": {
+                    "type": "string",
+                    "description": "Required. The concrete objective to start pursuing. This starts a new active goal when no goal exists or replaces the current goal when it is complete."
+                  },
+                  "token_budget": {
+                    "type": "integer",
+                    "description": "Positive token budget for the new goal. Omit unless explicitly requested."
+                  }
+                },
+                "required": ["objective"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "update_goal",
+              "description": "[recorded text, 1541 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "[recorded text, 370 chars]",
+                    "enum": ["complete","blocked","paused"]
+                  }
+                },
+                "required": ["status"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "web_search",
+              "external_web_access": false
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": null,
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 1
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 0,
+        "item": {
+          "id": "rs_000000000000000000000001",
+          "type": "reasoning",
+          "summary": []
+        },
+        "sequence_number": 2
+      }
+    },
+    {
+      "event": "response.reasoning_summary_part.added",
+      "data": {
+        "type": "response.reasoning_summary_part.added",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "part": {
+          "type": "summary_text",
+          "text": ""
+        },
+        "sequence_number": 3
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": "The",
+        "sequence_number": 4
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " user",
+        "sequence_number": 5
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " wants",
+        "sequence_number": 6
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " me",
+        "sequence_number": 7
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " to",
+        "sequence_number": 8
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " read",
+        "sequence_number": 9
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " note",
+        "sequence_number": 10
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": ".txt",
+        "sequence_number": 11
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " using",
+        "sequence_number": 12
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " a",
+        "sequence_number": 13
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " shell",
+        "sequence_number": 14
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " command",
+        "sequence_number": 15
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": ",",
+        "sequence_number": 16
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " then",
+        "sequence_number": 17
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " tell",
+        "sequence_number": 18
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " them",
+        "sequence_number": 19
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " the",
+        "sequence_number": 20
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " secret",
+        "sequence_number": 21
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " word",
+        "sequence_number": 22
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": ".",
+        "sequence_number": 23
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " The",
+        "sequence_number": 24
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " files",
+        "sequence_number": 25
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": "ystem",
+        "sequence_number": 26
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " is",
+        "sequence_number": 27
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " read",
+        "sequence_number": 28
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": "-only",
+        "sequence_number": 29
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": ",",
+        "sequence_number": 30
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " but",
+        "sequence_number": 31
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " reading",
+        "sequence_number": 32
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " is",
+        "sequence_number": 33
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " allowed",
+        "sequence_number": 34
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": ".",
+        "sequence_number": 35
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " Let",
+        "sequence_number": 36
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " me",
+        "sequence_number": 37
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " check",
+        "sequence_number": 38
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " the",
+        "sequence_number": 39
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": " file",
+        "sequence_number": 40
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.delta",
+      "data": {
+        "type": "response.reasoning_summary_text.delta",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "delta": ".",
+        "sequence_number": 41
+      }
+    },
+    {
+      "event": "response.reasoning_summary_text.done",
+      "data": {
+        "type": "response.reasoning_summary_text.done",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "text": "The user wants me to read note.txt using a shell command, then tell them the secret word. The filesystem is read-only, but reading is allowed. Let me check the file.",
+        "sequence_number": 42
+      }
+    },
+    {
+      "event": "response.reasoning_summary_part.done",
+      "data": {
+        "type": "response.reasoning_summary_part.done",
+        "item_id": "rs_000000000000000000000001",
+        "output_index": 0,
+        "summary_index": 0,
+        "part": {
+          "type": "summary_text",
+          "text": "The user wants me to read note.txt using a shell command, then tell them the secret word. The filesystem is read-only, but reading is allowed. Let me check the file."
+        },
+        "sequence_number": 43
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 0,
+        "item": {
+          "id": "rs_000000000000000000000001",
+          "type": "reasoning",
+          "summary": [
+            {
+              "type": "summary_text",
+              "text": "The user wants me to read note.txt using a shell command, then tell them the secret word. The filesystem is read-only, but reading is allowed. Let me check the file."
+            }
+          ],
+          "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJlYWZlOTc5Ni02NmIxLTRkNGItOWE0MS1kYzMyYWU1MzQ2MjgifQ=="
+        },
+        "sequence_number": 44
+      }
+    },
+    {
+      "event": "response.output_item.added",
+      "data": {
+        "type": "response.output_item.added",
+        "output_index": 1,
+        "item": {
+          "id": "fc_000000000000000000000002",
+          "type": "function_call",
+          "status": "in_progress",
+          "arguments": "",
+          "call_id": "call_00_WGRlCXF2QnDv7f1gz03u2301",
+          "name": "exec_command"
+        },
+        "sequence_number": 45
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": "{\"",
+        "sequence_number": 46
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": "cmd",
+        "sequence_number": 47
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": "\"",
+        "sequence_number": 48
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": ": \"",
+        "sequence_number": 49
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": "cat",
+        "sequence_number": 50
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": " note",
+        "sequence_number": 51
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": ".txt",
+        "sequence_number": 52
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": "\"",
+        "sequence_number": 53
+      }
+    },
+    {
+      "event": "response.function_call_arguments.delta",
+      "data": {
+        "type": "response.function_call_arguments.delta",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "delta": "}",
+        "sequence_number": 54
+      }
+    },
+    {
+      "event": "response.function_call_arguments.done",
+      "data": {
+        "type": "response.function_call_arguments.done",
+        "item_id": "fc_000000000000000000000002",
+        "output_index": 1,
+        "arguments": "{\"cmd\": \"cat note.txt\"}",
+        "sequence_number": 55
+      }
+    },
+    {
+      "event": "response.output_item.done",
+      "data": {
+        "type": "response.output_item.done",
+        "output_index": 1,
+        "item": {
+          "id": "fc_000000000000000000000002",
+          "type": "function_call",
+          "status": "completed",
+          "arguments": "{\"cmd\": \"cat note.txt\"}",
+          "call_id": "call_00_WGRlCXF2QnDv7f1gz03u2301",
+          "name": "exec_command"
+        },
+        "sequence_number": 56
+      }
+    },
+    {
+      "event": "response.completed",
+      "data": {
+        "type": "response.completed",
+        "response": {
+          "id": "resp_test",
+          "object": "response",
+          "created_at": 1790000000,
+          "status": "completed",
+          "background": false,
+          "error": null,
+          "incomplete_details": null,
+          "instructions": null,
+          "max_output_tokens": null,
+          "max_tool_calls": null,
+          "model": "gpt-5.6",
+          "output": [
+            {
+              "id": "rs_000000000000000000000001",
+              "type": "reasoning",
+              "summary": [
+                {
+                  "type": "summary_text",
+                  "text": "The user wants me to read note.txt using a shell command, then tell them the secret word. The filesystem is read-only, but reading is allowed. Let me check the file."
+                }
+              ],
+              "encrypted_content": "xlt1:eyJzaWduYXR1cmUiOiJlYWZlOTc5Ni02NmIxLTRkNGItOWE0MS1kYzMyYWU1MzQ2MjgifQ=="
+            },
+            {
+              "id": "fc_000000000000000000000002",
+              "type": "function_call",
+              "status": "completed",
+              "arguments": "{\"cmd\": \"cat note.txt\"}",
+              "call_id": "call_00_WGRlCXF2QnDv7f1gz03u2301",
+              "name": "exec_command"
+            }
+          ],
+          "parallel_tool_calls": true,
+          "previous_response_id": null,
+          "prompt_cache_key": "recorded-cache-key",
+          "reasoning": {
+            "effort": "xhigh",
+            "summary": "auto"
+          },
+          "safety_identifier": null,
+          "service_tier": "default",
+          "store": false,
+          "temperature": 1,
+          "text": {
+            "format": {
+              "type": "text"
+            }
+          },
+          "tool_choice": "auto",
+          "tools": [
+            {
+              "type": "function",
+              "name": "exec_command",
+              "description": "Runs a command in a PTY, returning output or a session ID for ongoing interaction.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cmd": {
+                    "type": "string",
+                    "description": "Shell command to execute."
+                  },
+                  "justification": {
+                    "type": "string",
+                    "description": "User-facing approval question for `require_escalated`; omit otherwise."
+                  },
+                  "login": {
+                    "type": "boolean",
+                    "description": "Request login-shell startup. Omit to inherit."
+                  },
+                  "max_output_tokens": {
+                    "type": "number",
+                    "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+                  },
+                  "prefix_rule": {
+                    "type": "array",
+                    "description": "Reusable approval prefix for `cmd`, only with `sandbox_permissions: \"require_escalated\"`; for example [\"git\", \"pull\"].",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sandbox_permissions": {
+                    "type": "string",
+                    "description": "Per-command sandbox override. Defaults to `use_default`; use `require_escalated` for unsandboxed execution.",
+                    "enum": ["use_default","require_escalated"]
+                  },
+                  "shell": {
+                    "type": "string",
+                    "description": "Shell binary to launch. Defaults to the user's default shell."
+                  },
+                  "tty": {
+                    "type": "boolean",
+                    "description": "True allocates a PTY for the command; false or omitted uses plain pipes."
+                  },
+                  "workdir": {
+                    "type": "string",
+                    "description": "Working directory for the command. Defaults to the turn cwd."
+                  },
+                  "yield_time_ms": {
+                    "type": "number",
+                    "description": "Wait before yielding output. Defaults to 10000 ms; effective range is 250-30000 ms."
+                  }
+                },
+                "required": ["cmd"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "write_stdin",
+              "description": "Writes characters to an existing unified exec session and returns recent output.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "chars": {
+                    "type": "string",
+                    "description": "Bytes to write to stdin. Defaults to empty, which polls without writing."
+                  },
+                  "max_output_tokens": {
+                    "type": "number",
+                    "description": "Output token budget. Defaults to 10000 tokens; larger requests may be capped by policy."
+                  },
+                  "session_id": {
+                    "type": "number",
+                    "description": "Identifier of the running unified exec session."
+                  },
+                  "yield_time_ms": {
+                    "type": "number",
+                    "description": "Wait before yielding output. Non-empty writes default to 250 ms and cap at 30000 ms; empty polls wait 5000-300000 ms by default."
+                  }
+                },
+                "required": ["session_id"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "list_mcp_resources",
+              "description": "[recorded text, 238 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque cursor from a previous list_mcp_resources call; omit for the first page."
+                  },
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name. Omit to list resources from every configured server."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "list_mcp_resource_templates",
+              "description": "[recorded text, 300 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque cursor from a previous list_mcp_resource_templates call; omit for the first page."
+                  },
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name. Omit to list resource templates from every configured server."
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "read_mcp_resource",
+              "description": "Read a specific resource from an MCP server given the server name and resource URI.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "server": {
+                    "type": "string",
+                    "description": "MCP server name exactly as configured. Must match the 'server' field returned by list_mcp_resources."
+                  },
+                  "uri": {
+                    "type": "string",
+                    "description": "Resource URI to read. Must be one of the URIs returned by list_mcp_resources."
+                  }
+                },
+                "required": ["server","uri"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "request_user_input",
+              "description": "Request user input for one to three short questions and wait for the response. This tool is only available in Plan mode.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "questions": {
+                    "type": "array",
+                    "description": "Questions to show the user. Prefer 1 and do not exceed 3",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "header": {
+                          "type": "string",
+                          "description": "Short header label shown in the UI (12 or fewer chars)."
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "Stable identifier for mapping answers (snake_case)."
+                        },
+                        "options": {
+                          "type": "array",
+                          "description": "[recorded text, 224 chars]",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "description": {
+                                "type": "string",
+                                "description": "One short sentence explaining impact/tradeoff if selected."
+                              },
+                              "label": {
+                                "type": "string",
+                                "description": "User-facing label (1-5 words)."
+                              }
+                            },
+                            "required": ["label","description"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "question": {
+                          "type": "string",
+                          "description": "Single-sentence prompt shown to the user."
+                        }
+                      },
+                      "required": ["id","header","question","options"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["questions"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "request_plugin_install",
+              "description": "[recorded text, 625 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "plugin_id": {
+                    "type": "string",
+                    "description": "The parenthesized plugin ID from the `<recommended_plugins>` list."
+                  },
+                  "suggest_reason": {
+                    "type": "string",
+                    "description": "Concise one-line user-facing reason why this plugin can help with the current request."
+                  }
+                },
+                "required": ["plugin_id","suggest_reason"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "view_image",
+              "description": "View a local image file from the filesystem when visual inspection is needed. Use this for images already available on disk.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "Local filesystem path to an image file."
+                  }
+                },
+                "required": ["path"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "namespace",
+              "name": "multi_agent_v1",
+              "description": "Tools for spawning and managing sub-agents.",
+              "tools": [
+                {
+                  "type": "function",
+                  "name": "close_agent",
+                  "description": "[recorded text, 298 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "target": {
+                        "type": "string",
+                        "description": "Agent id to close (from spawn_agent)."
+                      }
+                    },
+                    "required": ["target"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "resume_agent",
+                  "description": "Resume a previously closed agent by id so it can receive send_input and wait_agent calls.",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "Agent id to resume."
+                      }
+                    },
+                    "required": ["id"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "send_input",
+                  "description": "[recorded text, 215 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "interrupt": {
+                        "type": "boolean",
+                        "description": "True interrupts the current task and handles this message immediately; false or omitted queues it."
+                      },
+                      "items": {
+                        "type": "array",
+                        "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "audio_url": {
+                              "type": "string",
+                              "description": "Audio data URL when type is audio."
+                            },
+                            "image_url": {
+                              "type": "string",
+                              "description": "Image URL when type is image."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Display name when type is skill or mention."
+                            },
+                            "path": {
+                              "type": "string",
+                              "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                            },
+                            "text": {
+                              "type": "string",
+                              "description": "Text content when type is text."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Legacy plain-text message to send to the agent. Use either message or items."
+                      },
+                      "target": {
+                        "type": "string",
+                        "description": "Agent id to message (from spawn_agent)."
+                      }
+                    },
+                    "required": ["target"],
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "spawn_agent",
+                  "description": "[recorded text, 5989 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "fork_context": {
+                        "type": "boolean",
+                        "description": "True forks the current thread history into the new agent; false or omitted starts with only the initial prompt."
+                      },
+                      "items": {
+                        "type": "array",
+                        "description": "Structured input items. Use this to pass explicit mentions (for example app:// connector paths).",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "audio_url": {
+                              "type": "string",
+                              "description": "Audio data URL when type is audio."
+                            },
+                            "image_url": {
+                              "type": "string",
+                              "description": "Image URL when type is image."
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "Display name when type is skill or mention."
+                            },
+                            "path": {
+                              "type": "string",
+                              "description": "Path when type is local_image/local_audio/skill, or structured mention target such as app://<connector-id> or plugin://<plugin-name>@<marketplace-name> when type is mention."
+                            },
+                            "text": {
+                              "type": "string",
+                              "description": "Text content when type is text."
+                            },
+                            "type": {
+                              "type": "string",
+                              "description": "Input item type: text, image, local_image, audio, local_audio, skill, or mention."
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Initial plain-text task for the new agent. Use either message or items."
+                      },
+                      "model": {
+                        "type": "string",
+                        "description": "Model override for the new agent. Omit unless an explicit override is needed."
+                      },
+                      "reasoning_effort": {
+                        "type": "string",
+                        "description": "Reasoning effort override for the new agent. Omit to inherit the parent effort."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                {
+                  "type": "function",
+                  "name": "wait_agent",
+                  "description": "[recorded text, 252 chars]",
+                  "strict": false,
+                  "parameters": {
+                    "type": "object",
+                    "properties": {
+                      "targets": {
+                        "type": "array",
+                        "description": "Agent ids to wait on. Pass multiple ids to wait for whichever finishes first.",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "timeout_ms": {
+                        "type": "number",
+                        "description": "Timeout in milliseconds. Defaults to 30000, min 10000, max 3600000. Prefer longer waits (minutes) to avoid busy polling."
+                      }
+                    },
+                    "required": ["targets"],
+                    "additionalProperties": false
+                  }
+                }
+              ]
+            },
+            {
+              "type": "function",
+              "name": "get_goal",
+              "description": "Get the current goal for this thread, including status, budgets, token and elapsed-time usage, and remaining token budget.",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "create_goal",
+              "description": "[recorded text, 265 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "objective": {
+                    "type": "string",
+                    "description": "Required. The concrete objective to start pursuing. This starts a new active goal when no goal exists or replaces the current goal when it is complete."
+                  },
+                  "token_budget": {
+                    "type": "integer",
+                    "description": "Positive token budget for the new goal. Omit unless explicitly requested."
+                  }
+                },
+                "required": ["objective"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "function",
+              "name": "update_goal",
+              "description": "[recorded text, 1541 chars]",
+              "strict": false,
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "[recorded text, 370 chars]",
+                    "enum": ["complete","blocked","paused"]
+                  }
+                },
+                "required": ["status"],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "web_search",
+              "external_web_access": false
+            }
+          ],
+          "top_logprobs": 0,
+          "top_p": 1,
+          "truncation": "disabled",
+          "usage": {
+            "input_tokens": 102059,
+            "input_tokens_details": {
+              "cached_tokens": 102016,
+              "cache_write_tokens": 0
+            },
+            "output_tokens": 84,
+            "output_tokens_details": {
+              "reasoning_tokens": 38
+            },
+            "total_tokens": 102143
+          },
+          "user": null,
+          "metadata": {}
+        },
+        "sequence_number": 57
+      }
+    }
+  ],
+  "expect_message": {
+    "role": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "The user wants me to read note.txt using a shell command, then tell them the secret word. The filesystem is read-only, but reading is allowed. Let me check the file.",
+        "signature": "eafe9796-66b1-4d4b-9a41-dc32ae534628"
+      },
+      {
+        "type": "tool_use",
+        "id": "call_00_WGRlCXF2QnDv7f1gz03u2301",
+        "name": "exec_command",
+        "input": {
+          "cmd": "cat note.txt"
+        }
+      }
+    ]
+  },
+  "expect_notes": {
+    "dropped": "client_metadata,tools.namespace.description,web_search,prompt_cache_key",
+    "approx": "reasoning.effort"
+  }
+}

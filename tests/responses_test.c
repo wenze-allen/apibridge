@@ -132,7 +132,7 @@ run_stream(const char *path, struct json *fx, bool *dirty)
 	struct responses_ctx ctx;
 	struct degrade d;
 	const struct json *more;
-	struct json *req;
+	struct json *req, *events;
 	struct buf out = BUF_INIT;
 	size_t i;
 
@@ -142,7 +142,9 @@ run_stream(const char *path, struct json *fx, bool *dirty)
 		fprintf(stderr, "  %s: request rejected: %s\n", path,
 		    d.message);
 	s = responses_stream_new(&ctx, &d);
-	feed_all(s, json_get(fx, "events"), &out);
+	events = fixture_events(fx, "sse", "events");
+	feed_all(s, events, &out);
+	json_free(events);
 	more = json_get(fx, "continuations");
 	for (i = 0; i < json_len(more); i++) {
 		if (responses_stream_state(s) != RESPONSES_STREAM_PAUSED)
