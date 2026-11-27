@@ -12,14 +12,13 @@
 #include <string.h>
 
 #include "carrier.h"
-#include "log.h"
 #include "messages.h"
 #include "tokens.h"
 #include "util.h"
 
 #define MAX_EXPLICIT_BREAKPOINTS 3
 #define MIN_OUTPUT_TOKENS	 16
-#define SAFETY_ID_MAX		 128
+#define SAFETY_ID_MAX		 64
 #define CACHE_KEY_MAX		 64
 #define TOOL_ERROR_MARKER	 "[tool error]"
 #define CLEARED_TOOL_RESULT	 "[Tool result cleared to save context]"
@@ -1091,6 +1090,7 @@ convert_metadata(struct conv *cv, const struct json *md, struct json **sid,
 	}
 	if ((user = json_get_str(md, "user_id")) == NULL || user[0] == '\0')
 		return;
+	/* The reference allows 128, but OpenAI rejects anything over 64. */
 	*sid = truncated_str(user, SAFETY_ID_MAX);
 	*cache_key = truncated_str(user, CACHE_KEY_MAX);
 }

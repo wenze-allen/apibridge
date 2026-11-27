@@ -116,7 +116,7 @@ responses_adapters/transformation.py.
 | temperature, top_p | Same names | MAP | DROP when the backend model rejects them (per model config) |
 | top_k | — | DROP | LiteLLM also drops it silently |
 | stop_sequences | — | APPROX | Responses has no stop parameter. The adapter scans output text, truncates on a hit, and returns stop_reason: stop_sequence. Backend tokens are still billed |
-| metadata.user_id | safety_identifier + prompt_cache_key | MAP | prompt_cache_key replaces the old user; safety_identifier is at most 128 characters, and prompt_cache_key is truncated to 64 as LiteLLM does |
+| metadata.user_id | safety_identifier + prompt_cache_key | MAP | prompt_cache_key replaces the old user. Both are truncated to 64 characters: the API reference gives safety_identifier a 128 limit, but OpenAI rejects longer than 64, and Claude Code sends 150+ (a JSON string with device_id, account_uuid, and session_id). prompt_cache_key is truncated to 64 as LiteLLM does |
 | service_tier | service_tier | APPROX | auto → auto, standard_only → default |
 | output_config.format | text.format | MAP | {type: json_schema, name, schema, strict}; send strict: false explicitly when it is not given |
 | context_management | context_management | APPROX | Only compact_* becomes {type: compaction, compact_threshold}; apply clear_tool_uses_* and clear_thinking_* locally before conversion (as LiteLLM does) |

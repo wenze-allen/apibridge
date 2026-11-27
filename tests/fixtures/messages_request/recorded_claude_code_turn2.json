@@ -1,5 +1,5 @@
 {
-  "description": "Recorded Claude Code 2.1.312 request (second turn of a Read tool loop), sanitized: system and long texts are placeholders and identifiers are replaced; the structure is as sent.",
+  "description": "Recorded Claude Code 2.1.312 request (second turn of a Read tool loop), sanitized: system and long texts are placeholders and identifiers are replaced with same-length placeholders; the structure is as sent.",
   "caps": {
     "effort_levels": ["none","low","high","max"],
     "supports_sampling": true
@@ -456,7 +456,7 @@
       }
     ],
     "metadata": {
-      "user_id": "{\"device_id\":\"recorded-device\",\"account_uuid\":\"\",\"session_id\":\"recorded-session\"}"
+      "user_id": "{\"device_id\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"account_uuid\":\"\",\"session_id\":\"00000000-0000-4000-8000-000000000000\"}"
     },
     "max_tokens": 128000,
     "thinking": {
@@ -925,8 +925,8 @@
         "strict": false
       }
     ],
-    "safety_identifier": "{\"device_id\":\"recorded-device\",\"account_uuid\":\"\",\"session_id\":\"recorded-session\"}",
-    "prompt_cache_key": "{\"device_id\":\"recorded-device\",\"account_uuid\":\"\",\"session_id\":\"r",
+    "safety_identifier": "{\"device_id\":\"0123456789abcdef0123456789abcdef0123456789abcdef01",
+    "prompt_cache_key": "{\"device_id\":\"0123456789abcdef0123456789abcdef0123456789abcdef01",
     "store": false,
     "include": ["reasoning.encrypted_content"]
   },
