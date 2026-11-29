@@ -2,20 +2,17 @@
 
 ## The C standard
 
-The code follows the shared C standard: `STANDARD.md` and
-`ACCEPTANCE_CRITERIA.md` in the `c-standards` repository, at commit
-`454f771`. Its `tooling/` and `ci/` directories are copied unchanged
-into this repository, as the standard expects. In short:
+The code follows a C standard. In short:
 
 - C17, compiled cleanly by both GCC and Clang with the warning flags
-  in `tooling/Makefile`, and `-Werror` in CI (AC-1).
-- Formatted by `tooling/.clang-format`, FreeBSD style(9) (AC-2).
-- Clean under `tooling/.clang-tidy` (AC-3). A suppression must be
-  inline and give its reason; there are none so far.
+  in `tooling/Makefile`, and `-Werror` in CI.
+- Formatted by `tooling/.clang-format`, FreeBSD style(9).
+- Clean under `tooling/.clang-tidy`. A suppression must be inline and
+  give its reason; there are none so far.
 - Tests pass under AddressSanitizer and UndefinedBehaviorSanitizer
-  with both compilers (AC-4).
+  with both compilers.
 - Every dependency beyond libc and POSIX is listed in the README with
-  its reason (AC-5).
+  its reason.
 
 POSIX.1-2008 is the platform baseline (`-D_POSIX_C_SOURCE=200809L`);
 Linux and the BSDs are the targets.
@@ -27,11 +24,11 @@ Linux and the BSDs are the targets.
     make test                 # all tests
     make SANITIZE=1 test      # with the sanitizers
     make format               # apply clang-format
-    make format-check tidy    # AC-2 and AC-3
+    make format-check tidy    # check formatting and clang-tidy
     ci/ci.sh                  # everything CI runs
 
 The project `Makefile` names the sources and links libcurl through
-pkg-config; the targets come from the shared `tooling/Makefile`.
+pkg-config; the targets come from `tooling/Makefile`.
 
 ## Layout
 
@@ -40,7 +37,7 @@ pkg-config; the targets come from the shared `tooling/Makefile`.
     tests/fixtures/ golden conversion fixtures, one JSON file per case
     examples/       example configurations
     docs/           this documentation
-    tooling/, ci/   copied from c-standards
+    tooling/, ci/   build, lint, and CI tooling for the C standard
 
 ## Conventions
 
